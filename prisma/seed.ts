@@ -79,6 +79,7 @@ async function main() {
       phone: "0785089432",
       whatsapp: "+94785089432",
       email: "Kavithsasalanka@gmail.com",
+      address: "Divakara Sewana, Nadaduhinna, Hela Halpe",
       seoTitle: "Kavith Tuk Tuk Service | #1 Local Tours & Tuk Tuk Booking in Ella, Sri Lanka",
       seoDescription: "Book authentic Tuk Tuk tours, Nine Arch Bridge rides, waterfall adventures, and Sri Lanka transfers with Kavith Tuk Tuk Service. Transparent pricing & trusted local drivers.",
       faqs: defaultFaqs,
@@ -99,7 +100,7 @@ async function main() {
       phone: "0785089432",
       whatsapp: "+94785089432",
       email: "Kavithsasalanka@gmail.com",
-      address: "Main Street, Near Railway Station, Ella 90090, Sri Lanka",
+      address: "Divakara Sewana, Nadaduhinna, Hela Halpe",
       aboutHeadline: "Born in the Misty Hills of Ella, Driven by Local Hospitality",
       aboutStory:
         "Founded in the heart of Ella town by Kavith Sasalanka and a collective of passionate local owner-drivers, Kavith Tuk Tuk Service began with a simple promise: to treat every traveler like an honored guest in our highland home. Over the years, we have grown into Ella's most trusted fleet of colorful, well-maintained Tuk Tuks and friendly English-speaking guides who know every misty tea ridge, railway schedule, and hidden waterfall cascading through the Uva Province.",

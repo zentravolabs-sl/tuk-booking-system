@@ -4,8 +4,7 @@ import {
   Mountain,
   Phone,
   Mail,
-  MapPin,
-  ShieldCheck
+  MapPin
 } from "lucide-react";
 
 export function Footer({
@@ -25,7 +24,7 @@ export function Footer({
   const phone = settings?.phone || "0785089432";
   const whatsapp = (settings?.whatsapp || "+94785089432").replace(/[^0-9]/g, "");
   const email = settings?.email || "Kavithsasalanka@gmail.com";
-  const address = settings?.address || "Ella, Sri Lanka";
+  const address = settings?.address || "Divakara Sewana, Nadaduhinna, Hela Halpe";
 
   return (
     <footer className="bg-[#0B3024] text-white mt-auto">
@@ -94,16 +93,6 @@ export function Footer({
             <li>
               <Link href="/#our-rides" className="hover:text-[#E8B44C] transition">
                 Our Rides
-              </Link>
-            </li>
-            <li>
-              <Link href="/tours" className="hover:text-[#E8B44C] transition">
-                Tours
-              </Link>
-            </li>
-            <li>
-              <Link href="/offers" className="hover:text-[#E8B44C] transition">
-                Offers
               </Link>
             </li>
             <li>
@@ -181,21 +170,6 @@ export function Footer({
           <p>
             © {new Date().getFullYear()} {settings?.businessName || "Kavith Tuk Tuk Service"}. All Rights Reserved.
           </p>
-          <div className="flex items-center gap-5">
-            <Link href="/contact" className="hover:text-[#E8B44C]">
-              Privacy Policy
-            </Link>
-            <Link href="/contact" className="hover:text-[#E8B44C]">
-              Terms & Conditions
-            </Link>
-            <Link
-              href="/admin"
-              className="text-[#E8B44C] hover:underline font-semibold flex items-center gap-1"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Admin Panel
-            </Link>
-          </div>
         </div>
       </div>
     </footer>

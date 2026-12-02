@@ -3,11 +3,8 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  updateReviewAction,
-  deleteReviewAction
-} from "@/app/actions/admin-actions";
-import { Star, CheckCircle2, XCircle, Sparkles, Trash2 } from "lucide-react";
+import { updateReviewAction } from "@/app/actions/admin-actions";
+import { Star, CheckCircle2, XCircle, Sparkles } from "lucide-react";
 
 export function AdminReviewsClient({ reviews }: { reviews: Array<any> }) {
   const router = useRouter();
@@ -69,10 +66,11 @@ export function AdminReviewsClient({ reviews }: { reviews: Array<any> }) {
                 toast.success("Review approved for public display");
                 router.refresh();
               }}
-              className="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1"
+              disabled={r.status === "APPROVED"}
+              className="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-emerald-100"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Approve
+              {r.status === "APPROVED" ? "Approved" : "Approve"}
             </button>
             <button
               type="button"
@@ -93,21 +91,11 @@ export function AdminReviewsClient({ reviews }: { reviews: Array<any> }) {
                 toast.success("Review hidden/rejected");
                 router.refresh();
               }}
-              className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1"
+              disabled={r.status === "APPROVED"}
+              className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-amber-50"
             >
               <XCircle className="w-3.5 h-3.5" />
               Reject
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                await deleteReviewAction(r.id);
-                toast.success("Review deleted");
-                router.refresh();
-              }}
-              className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700"
-            >
-              <Trash2 className="w-4 h-4" />
             </button>
           </div>
         </div>

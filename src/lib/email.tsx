@@ -15,6 +15,7 @@ import {
 } from "@react-email/components";
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
+import { getBookingRevenue } from "@/lib/booking-revenue";
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -32,6 +33,9 @@ export interface BookingEmailPayload {
   bookingTime: string;
   pickupLocation: string;
   passengers: number;
+  currency?: string | null;
+  bookingType?: string | null;
+  tourPackageId?: string | null;
   basePrice: number;
   additionalCharges: number;
   itemDiscount: number;
@@ -39,6 +43,53 @@ export interface BookingEmailPayload {
   totalPrice: number;
   status: string;
   specialRequests?: string | null;
+}
+
+function formatLkrAmount(amount: number): string {
+  return `LKR ${amount.toLocaleString("en-US", {
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
+function resolveEmailPricing(payload: BookingEmailPayload) {
+  const rev = getBookingRevenue({
+    totalPrice: payload.totalPrice,
+    currency: payload.currency,
+    bookingType: payload.bookingType,
+    tourPackageId: payload.tourPackageId,
+    customTitle: payload.tourTitle,
+    specialRequests: payload.specialRequests
+  });
+
+  const explicitCurrency = (payload.currency || "").toUpperCase();
+  const useLkr =
+    explicitCurrency === "LKR" || (rev.lkr > 0 && rev.usd === 0);
+
+  const currency = useLkr ? "LKR" : explicitCurrency || "USD";
+  const totalPrice =
+    useLkr && payload.totalPrice <= 0 ? rev.lkr : payload.totalPrice;
+  const basePrice =
+    useLkr && payload.basePrice <= 0 ? totalPrice : payload.basePrice;
+
+  const formatAmount = (amount: number, includeCode = false) => {
+    if (currency === "LKR") {
+      return formatLkrAmount(amount);
+    }
+    if (currency === "USD") {
+      return includeCode
+        ? `$${amount.toFixed(2)} USD`
+        : `$${amount.toFixed(2)}`;
+    }
+    return `${currency} ${amount.toFixed(2)}`;
+  };
+
+  return {
+    currency,
+    basePrice,
+    totalPrice,
+    formatAmount
+  };
 }
 
 export function BookingNotificationEmail({
@@ -56,6 +107,7 @@ export function BookingNotificationEmail({
   ctaUrl: string;
   payload: BookingEmailPayload;
 }) {
+  const pricing = resolveEmailPricing(payload);
   return (
     <Html>
       <Head />
@@ -104,7 +156,7 @@ export function BookingNotificationEmail({
                 <strong>Passengers:</strong> {payload.passengers} Guest(s)
               </Text>
               <Text style={{ margin: "6px 0", fontSize: "14px", color: "#202820" }}>
-                <strong>Contact:</strong> {payload.customerPhone} ({payload.customerCountry})
+                <strong>Contact:</strong> <Link href={`https://wa.me/${payload.customerPhone.replace(/[^0-9]/g, "")}`} style={{ color: "#164B35", fontWeight: 700 }}>{payload.customerPhone}</Link> ({payload.customerCountry})
               </Text>
               {payload.specialRequests && (
                 <Text style={{ margin: "6px 0", fontSize: "14px", color: "#202820" }}>
@@ -113,29 +165,29 @@ export function BookingNotificationEmail({
               )}
               <Hr style={{ borderColor: "#E5DEC9", margin: "12px 0" }} />
               <Text style={{ margin: "4px 0", fontSize: "13px", color: "#5c6b5c" }}>
-                Base Price: ${payload.basePrice.toFixed(2)}
+                Base Price: {pricing.formatAmount(pricing.basePrice)}
               </Text>
               {payload.additionalCharges > 0 && (
                 <Text style={{ margin: "4px 0", fontSize: "13px", color: "#5c6b5c" }}>
-                  Extra Vehicle / Group Adjustment: +${payload.additionalCharges.toFixed(2)}
+                  Extra Vehicle / Group Adjustment: +{pricing.formatAmount(payload.additionalCharges)}
                 </Text>
               )}
               {payload.itemDiscount > 0 && (
                 <Text style={{ margin: "4px 0", fontSize: "13px", color: "#164B35" }}>
-                  Promotional Discount: -${payload.itemDiscount.toFixed(2)}
+                  Promotional Discount: -{pricing.formatAmount(payload.itemDiscount)}
                 </Text>
               )}
               {payload.couponDiscount > 0 && (
                 <Text style={{ margin: "4px 0", fontSize: "13px", color: "#164B35" }}>
-                  Coupon Savings: -${payload.couponDiscount.toFixed(2)}
+                  Coupon Savings: -{pricing.formatAmount(payload.couponDiscount)}
                 </Text>
               )}
               <Text style={{ margin: "10px 0 0 0", fontSize: "18px", fontWeight: 800, color: "#0B3024" }}>
-                Total Payable: ${payload.totalPrice.toFixed(2)} USD
+                Total Payable: {pricing.formatAmount(pricing.totalPrice, true)}
               </Text>
             </Section>
 
-            <Section style={{ textAlign: "center", marginTop: "24px" }}>
+            {ctaUrl && ctaText && <Section style={{ textAlign: "center", marginTop: "24px" }}>
               <Link
                 href={ctaUrl}
                 style={{
@@ -151,7 +203,7 @@ export function BookingNotificationEmail({
               >
                 {ctaText}
               </Link>
-            </Section>
+            </Section>}
 
             <Hr style={{ borderColor: "#E5DEC9", margin: "24px 0" }} />
             <Text style={{ color: "#5c6b5c", fontSize: "13px", lineHeight: "20px", margin: 0 }}>
@@ -161,7 +213,7 @@ export function BookingNotificationEmail({
 
           <Section style={{ backgroundColor: "#164B35", padding: "18px 32px", textAlign: "center" }}>
             <Text style={{ color: "#FFF8ED", fontSize: "12px", margin: 0 }}>
-              Kavith Tuk Tuk Service • Main Street, Near Railway Station, Ella 90090, Sri Lanka • Phone / WhatsApp: 0785089432 • Kavithsasalanka@gmail.com
+              Kavith Tuk Tuk Service • Divakara Sewana, Nadaduhinna, Hela Halpe • Phone / WhatsApp: <Link href="https://wa.me/94785089432" style={{ color: "#E8B44C", fontWeight: 700 }}>0785089432</Link> • Kavithsasalanka@gmail.com
             </Text>
           </Section>
         </Container>
@@ -190,8 +242,7 @@ export async function sendBookingLifecycleEmails(
       payload.bookingReference
     );
     const footerNote = template?.footerNote || "Contact us anytime on WhatsApp at +94 77 123 4567.";
-    const ctaText = template?.ctaText || "Track Your Booking";
-    const trackingUrl = `${appUrl}/track-booking?ref=${encodeURIComponent(payload.bookingReference)}&email=${encodeURIComponent(payload.customerEmail)}`;
+
     const adminBookingUrl = `${appUrl}/admin/bookings/${payload.bookingId}`;
 
     if (!resend || !process.env.RESEND_API_KEY || process.env.RESEND_API_KEY.startsWith("re_demo")) {
@@ -213,8 +264,8 @@ export async function sendBookingLifecycleEmails(
           heading,
           bodyIntro,
           footerNote,
-          ctaText,
-          ctaUrl: trackingUrl,
+          ctaText: templateKey === "BOOKING_COMPLETED" ? "Add Your Review" : "",
+          ctaUrl: templateKey === "BOOKING_COMPLETED" ? `${appUrl}/dashboard?tab=reviews` : "",
           payload
         })
       });
@@ -231,13 +282,14 @@ export async function sendBookingLifecycleEmails(
     if ((templateKey === "BOOKING_SUBMITTED" || templateKey === "BOOKING_CANCELLED") && adminEmail) {
       try {
         const isCancelled = templateKey === "BOOKING_CANCELLED";
+        const pricing = resolveEmailPricing(payload);
         const adminRes = await resend.emails.send({
           from: fromEmail,
           to: [adminEmail],
           replyTo: payload.customerEmail,
           subject: isCancelled
             ? `[BOOKING CANCELLED] ${payload.bookingReference} — ${payload.customerName} (${payload.tourTitle})`
-            : `[NEW BOOKING] ${payload.bookingReference} — ${payload.customerName} ($${payload.totalPrice})`,
+            : `[NEW BOOKING] ${payload.bookingReference} — ${payload.customerName} (${pricing.formatAmount(pricing.totalPrice)})`,
           react: BookingNotificationEmail({
             heading: isCancelled
               ? `Booking Cancelled: ${payload.bookingReference}`
@@ -280,23 +332,34 @@ export async function sendContactInquiryEmail(inquiry: {
       return { sent: true, simulated: true };
     }
     const fromEmail = process.env.RESEND_FROM_EMAIL || "Kavith Tuk Tuk Service <onboarding@resend.dev>";
-    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "Kavithsasalanka@gmail.com";
+    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
+    if (!adminEmail) {
+      console.error("⚠️ ADMIN_NOTIFICATION_EMAIL is not set; contact email not sent.");
+      return { sent: false };
+    }
+    const esc = (s: string) =>
+      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: fromEmail,
       to: [adminEmail],
+      replyTo: inquiry.email,
       subject: `[Contact Inquiry] ${inquiry.subject} — ${inquiry.name}`,
       html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e5dec9;border-radius:12px;">
-          <h2 style="color:#164B35;margin-top:0;">New Contact Message from ${inquiry.name}</h2>
-          <p><strong>Email:</strong> ${inquiry.email}</p>
-          <p><strong>Phone:</strong> ${inquiry.phone || "Not provided"}</p>
-          <p><strong>Subject:</strong> ${inquiry.subject}</p>
+          <h2 style="color:#164B35;margin-top:0;">New Contact Message from ${esc(inquiry.name)}</h2>
+          <p><strong>Email:</strong> ${esc(inquiry.email)}</p>
+          <p><strong>Phone / WhatsApp:</strong> ${inquiry.phone ? `<a href="https://wa.me/${inquiry.phone.replace(/[^0-9]/g, "")}" style="color:#164B35;font-weight:700;">${esc(inquiry.phone)}</a>` : "Not provided"}</p>
+          <p><strong>Subject:</strong> ${esc(inquiry.subject)}</p>
           <hr style="border-color:#e5dec9;" />
-          <p style="white-space:pre-line;">${inquiry.message}</p>
+          <p style="white-space:pre-line;">${esc(inquiry.message)}</p>
         </div>
       `
     });
+    if (error) {
+      console.error("⚠️ Contact email send failed:", error);
+      return { sent: false };
+    }
     return { sent: true };
   } catch (error) {
     console.error("⚠️ Non-fatal contact email error:", error);
@@ -306,6 +369,7 @@ export async function sendContactInquiryEmail(inquiry: {
 
 export async function sendRideBookingAdminEmail(booking: {
   bookingReference: string;
+  bookingType?: string;
   selectedDestination: string;
   priceUsd?: number;
   priceLkr?: number;
@@ -340,17 +404,19 @@ export async function sendRideBookingAdminEmail(booking: {
       };
     }
 
+    const isTourPackage = booking.bookingType === "TOUR_PACKAGE";
     const priceDisplay =
-      booking.priceUsd || booking.priceLkr
-        ? `$${Number(booking.priceUsd || 0).toFixed(2)} USD / Rs. ${Number(
-            booking.priceLkr || 0
-          ).toLocaleString("en-LK")}`
-        : "Standard Ride Rate";
+      isTourPackage && booking.priceLkr
+        ? formatLkrAmount(Number(booking.priceLkr))
+        : booking.priceUsd
+          ? `$${Number(booking.priceUsd).toFixed(2)} USD / Rs. ${Number(
+              booking.priceLkr || 0
+            ).toLocaleString("en-LK")}`
+          : booking.priceLkr
+            ? formatLkrAmount(Number(booking.priceLkr))
+            : "Standard Ride Rate";
 
     const cleanWhatsapp = booking.whatsappNumber.replace(/[^0-9]/g, "");
-    const trackingUrl = `${appUrl}/track-booking?ref=${encodeURIComponent(
-      booking.bookingReference
-    )}&email=${encodeURIComponent(booking.customerEmail)}`;
 
     // 1. Send Admin Email to ADMIN_NOTIFICATION_EMAIL in .env
     let adminSent = false;
@@ -360,7 +426,9 @@ export async function sendRideBookingAdminEmail(booking: {
           from: fromEmail,
           to: [adminEmail],
           replyTo: booking.customerEmail,
-          subject: `[NEW RIDE BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`,
+          subject: isTourPackage
+            ? `[NEW TOUR PACKAGE BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`
+            : `[NEW RIDE BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`,
           html: `
             <div style="background-color:#FFF8ED;padding:28px 16px;font-family:system-ui,-apple-system,sans-serif;">
               <div style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E5DEC9;">
@@ -369,13 +437,13 @@ export async function sendRideBookingAdminEmail(booking: {
                     KAVITH TUK TUK SERVICE • ADMIN NOTIFICATION
                   </p>
                   <h1 style="color:#FFFFFF;font-size:22px;margin:0;font-weight:700;">
-                    New Ride Booking Received
+                    ${isTourPackage ? "New Tour Package Booking Received" : "New Ride Booking Received"}
                   </h1>
                 </div>
 
                 <div style="padding:28px;">
                   <p style="color:#202820;font-size:15px;margin:0 0 18px 0;">
-                    A new ride booking was placed by <strong>${booking.customerName}</strong>:
+                    ${isTourPackage ? "A new one-day tour package booking was placed by" : "A new ride booking was placed by"} <strong>${booking.customerName}</strong>:
                   </p>
 
                   <div style="background-color:#FFF8ED;border-radius:12px;padding:20px;border:1px solid #E8B44C;">
@@ -385,10 +453,10 @@ export async function sendRideBookingAdminEmail(booking: {
                     <hr style="border:none;border-top:1px solid #E5DEC9;margin:12px 0;" />
 
                     <p style="margin:8px 0;font-size:15px;color:#202820;">
-                      <strong>Selected Destination:</strong> ${booking.selectedDestination}
+                      <strong>${isTourPackage ? "Selected Tour Package:" : "Selected Destination:"}</strong> ${booking.selectedDestination}
                     </p>
                     <p style="margin:8px 0;font-size:15px;color:#164B35;">
-                      <strong>Ride Price:</strong> ${priceDisplay}
+                      <strong>${isTourPackage ? "Package Price:" : "Ride Price:"}</strong> ${priceDisplay}
                     </p>
                     <p style="margin:8px 0;font-size:15px;color:#202820;">
                       <strong>Customer Name:</strong> ${booking.customerName}
@@ -449,7 +517,9 @@ export async function sendRideBookingAdminEmail(booking: {
       const { error: customerError } = await resend.emails.send({
         from: fromEmail,
         to: [booking.customerEmail],
-        subject: `Your Ella Tuk Tuk Ride Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`,
+        subject: isTourPackage
+          ? `Your Ella Tuk Tuk Tour Package Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`
+          : `Your Ella Tuk Tuk Ride Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`,
         html: `
           <div style="background-color:#FFF8ED;padding:28px 16px;font-family:system-ui,-apple-system,sans-serif;">
             <div style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E5DEC9;">
@@ -458,7 +528,7 @@ export async function sendRideBookingAdminEmail(booking: {
                   KAVITH TUK TUK SERVICE • ELLA, SRI LANKA
                 </p>
                 <h1 style="color:#FFFFFF;font-size:22px;margin:0;font-weight:700;">
-                  Ayubowan! Your Ride Request is Received
+                  ${isTourPackage ? "Ayubowan! Your Tour Package Request is Received" : "Ayubowan! Your Ride Request is Received"}
                 </h1>
               </div>
 
@@ -467,7 +537,7 @@ export async function sendRideBookingAdminEmail(booking: {
                   Hello <strong>${booking.customerName}</strong>,
                 </p>
                 <p style="color:#3d4a3d;font-size:15px;line-height:24px;margin:0 0 20px 0;">
-                  Thank you for booking your ride with <strong>Kavith Tuk Tuk Service</strong>! Our local dispatch team has received your booking details and will confirm your driver shortly.
+                  ${isTourPackage ? "Thank you for booking your one-day tour package with" : "Thank you for booking your ride with"} <strong>Kavith Tuk Tuk Service</strong>! Our local dispatch team has received your booking details and will confirm your driver shortly.
                 </p>
 
                 <div style="background-color:#FFF8ED;border-radius:12px;padding:20px;border:1px solid #E8B44C;">
@@ -477,10 +547,10 @@ export async function sendRideBookingAdminEmail(booking: {
                   <hr style="border:none;border-top:1px solid #E5DEC9;margin:12px 0;" />
 
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
-                    <strong>Selected Destination:</strong> ${booking.selectedDestination}
+                    <strong>${isTourPackage ? "Selected Tour Package:" : "Selected Destination:"}</strong> ${booking.selectedDestination}
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#164B35;">
-                    <strong>Estimated Fare:</strong> ${priceDisplay}
+                    <strong>${isTourPackage ? "Package Rate:" : "Estimated Fare:"}</strong> ${priceDisplay}
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
                     <strong>Pick-up Date:</strong> ${booking.pickupDate}
@@ -492,25 +562,20 @@ export async function sendRideBookingAdminEmail(booking: {
                     <strong>Number of Passengers:</strong> ${booking.passengers} Guest(s)
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
-                    <strong>WhatsApp Contact:</strong> ${booking.whatsappNumber}
+                    <strong>WhatsApp Contact:</strong> <a href="https://wa.me/${booking.whatsappNumber.replace(/[^0-9]/g, "")}" style="color:#164B35;font-weight:700;">${booking.whatsappNumber}</a>
                   </p>
                 </div>
 
-                <div style="text-align:center;margin-top:24px;">
-                  <a href="${trackingUrl}" style="background-color:#E8B44C;color:#0B3024;padding:12px 26px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;display:inline-block;">
-                    Track Your Booking Online
-                  </a>
-                </div>
 
                 <hr style="border:none;border-top:1px solid #E5DEC9;margin:24px 0;" />
                 <p style="color:#5c6b5c;font-size:13px;line-height:20px;margin:0;">
-                  Need to update your pickup time or have questions? Reply directly to this email or message us on WhatsApp at <strong>+94 78 508 9432</strong>.
+                  Need to update your pickup time or have questions? Reply directly to this email or message us on WhatsApp at <a href="https://wa.me/94785089432" style="color:#164B35;font-weight:700;">+94 78 508 9432</a>.
                 </p>
               </div>
 
               <div style="background-color:#164B35;padding:16px 28px;text-align:center;">
                 <p style="color:#FFF8ED;font-size:12px;margin:0;">
-                  Kavith Tuk Tuk Service • Main Street, Near Railway Station, Ella 90090, Sri Lanka
+                  Kavith Tuk Tuk Service • Divakara Sewana, Nadaduhinna, Hela Halpe
                 </p>
               </div>
             </div>
@@ -605,7 +670,7 @@ export async function sendCustomerOtpEmail(payload: {
 
             <div style="background-color:#164B35;padding:16px 28px;text-align:center;">
               <p style="color:#FFF8ED;font-size:12px;margin:0;">
-                Kavith Tuk Tuk Service • Main Street, Near Railway Station, Ella 90090, Sri Lanka
+                Kavith Tuk Tuk Service • Divakara Sewana, Nadaduhinna, Hela Halpe
               </p>
             </div>
           </div>

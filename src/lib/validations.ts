@@ -189,6 +189,7 @@ export const rideFormSchema = z.object({
 
 export const rideBookingModalSchema = z.object({
   rideId: z.string().optional().nullable(),
+  bookingType: z.enum(["DESTINATION_RIDE", "TOUR_PACKAGE"]).optional(),
   selectedDestination: z.string().min(2, "Selected destination is required"),
   priceUsd: z.coerce.number().optional().default(0),
   priceLkr: z.coerce.number().optional().default(0),
@@ -201,7 +202,7 @@ export const rideBookingModalSchema = z.object({
     .number()
     .int()
     .min(1, "At least 1 passenger is required")
-    .max(20, "Maximum 20 passengers")
+    .max(3, "Maximum 3 passengers")
 });
 
 export type RideBookingModalValues = z.infer<typeof rideBookingModalSchema>;

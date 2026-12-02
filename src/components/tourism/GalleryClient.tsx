@@ -104,7 +104,6 @@ export function GalleryClient({
       {/* Lightbox Modal */}
       {lightboxImage && (
         <div
-          onClick={() => setLightboxImage(null)}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div

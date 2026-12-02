@@ -11,6 +11,13 @@ import {
 } from "@/app/actions/customer-auth-actions";
 import { formatCurrency } from "@/lib/utils";
 import {
+  formatBookingAmount,
+  formatLkr,
+  getBookingRevenue
+} from "@/lib/booking-revenue";
+import { DashboardReviewsPanel } from "@/components/customer/DashboardReviewsPanel";
+import {
+  Star,
   Calendar,
   Clock,
   Users,
@@ -41,15 +48,21 @@ export function CustomerDashboardClient({
   customer,
   bookings,
   ridesCatalog,
+  reviewedReferences = [],
+  initialTab,
   whatsappNumber = "+94785089432"
 }: {
   customer: DashboardCustomer;
   bookings: any[];
   ridesCatalog: any[];
+  reviewedReferences?: string[];
+  initialTab?: string;
   whatsappNumber?: string;
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"all" | "tours" | "rides" | "profile">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "tours" | "rides" | "reviews" | "profile">(
+    initialTab === "reviews" ? "reviews" : "all"
+  );
   const [loggingOut, setLoggingOut] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [cancelModalBooking, setCancelModalBooking] = useState<{
@@ -61,6 +74,10 @@ export function CustomerDashboardClient({
     passengers?: number;
     totalPrice?: number;
     currency?: string;
+    bookingType?: string | null;
+    tourPackageId?: string | null;
+    customTitle?: string | null;
+    specialRequests?: string | null;
   } | null>(null);
 
   // Profile Form State
@@ -86,9 +103,34 @@ export function CustomerDashboardClient({
       ? rideBookings
       : bookings;
 
-  const totalSpent = bookings
+  const { totalUsd, totalLkr } = bookings
     .filter((b) => b.status !== "CANCELLED" && b.status !== "REJECTED")
-    .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+    .reduce(
+      (acc, b) => {
+        const rev = getBookingRevenue(b);
+        return {
+          totalUsd: acc.totalUsd + rev.usd,
+          totalLkr: acc.totalLkr + rev.lkr
+        };
+      },
+      { totalUsd: 0, totalLkr: 0 }
+    );
+
+  const totalTripValueDisplay =
+    totalUsd > 0 && totalLkr > 0
+      ? {
+          primary: formatCurrency(totalUsd, "USD"),
+          secondary: `+ ${formatLkr(totalLkr)}`
+        }
+      : totalLkr > 0
+        ? {
+            primary: formatLkr(totalLkr),
+            secondary: null
+          }
+        : {
+            primary: formatCurrency(totalUsd, "USD"),
+            secondary: null
+          };
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -206,7 +248,7 @@ export function CustomerDashboardClient({
             <span>Book a Ride</span>
           </Link>
           <Link
-            href="/tours"
+            href="/"
             className="px-4 py-2.5 rounded-xl bg-[#164B35] hover:bg-[#1e6346] text-white border border-white/15 font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5"
           >
             <Compass className="w-4 h-4 text-[#E8B44C]" />
@@ -267,8 +309,13 @@ export function CustomerDashboardClient({
             Total Trip Value
           </span>
           <span className="font-serif text-3xl font-bold text-brand-forest mt-1 block">
-            {formatCurrency(totalSpent, "USD")}
+            {totalTripValueDisplay.primary}
           </span>
+          {totalTripValueDisplay.secondary && (
+            <span className="font-serif text-lg font-bold text-[#164B35] mt-0.5 block">
+              {totalTripValueDisplay.secondary}
+            </span>
+          )}
           <span className="text-xs text-brand-dark/65 mt-1 block">
             Payable directly to driver
           </span>
@@ -318,6 +365,19 @@ export function CustomerDashboardClient({
 
         <button
           type="button"
+          onClick={() => setActiveTab("reviews")}
+          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${
+            activeTab === "reviews"
+              ? "bg-[#164B35] text-white shadow-sm"
+              : "bg-white text-brand-dark/75 hover:bg-brand-forest/10 border border-brand-forest/15"
+          }`}
+        >
+          <Star className="w-4 h-4 text-[#E8B44C]" />
+          <span>My Reviews</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab("profile")}
           className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${
             activeTab === "profile"
@@ -330,8 +390,21 @@ export function CustomerDashboardClient({
         </button>
       </div>
 
-      {/* PROFILE TAB */}
-      {activeTab === "profile" ? (
+      {/* REVIEWS TAB */}
+      {activeTab === "reviews" ? (
+        <DashboardReviewsPanel
+          bookings={bookings}
+          reviewedReferences={reviewedReferences}
+          getTitle={(b) =>
+            b.tourPackage?.name ||
+            b.destination?.name ||
+            findMatchingRideFromCatalog(b)?.name ||
+            b.customTitle ||
+            b.items?.[0]?.title ||
+            "Ella Tuk Tuk Experience"
+          }
+        />
+      ) : activeTab === "profile" ? (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-forest/15 shadow-card max-w-2xl">
           <h2 className="font-serif text-2xl font-bold text-brand-dark mb-1">
             Customer Profile Details
@@ -427,7 +500,7 @@ export function CustomerDashboardClient({
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
-              href="/tours"
+              href="/"
               className="px-5 py-3 rounded-xl bg-[#164B35] hover:bg-[#0B3024] text-white font-extrabold text-xs sm:text-sm transition inline-flex items-center gap-2"
             >
               <Compass className="w-4 h-4 text-[#E8B44C]" />
@@ -524,13 +597,14 @@ export function CustomerDashboardClient({
                       {/* Price */}
                       <td className="py-4 px-5 whitespace-nowrap">
                         <span className="font-extrabold text-base text-[#164B35]">
-                          {formatCurrency(booking.totalPrice, booking.currency)}
+                          {formatBookingAmount(booking)}
                         </span>
-                        {matchedRide?.priceLkr && (
-                          <span className="block text-[11px] font-semibold text-brand-dark/65">
-                            Rs. {Number(matchedRide.priceLkr).toLocaleString()}
-                          </span>
-                        )}
+                        {matchedRide?.priceLkr &&
+                          (booking.currency || "USD").toUpperCase() !== "LKR" && (
+                            <span className="block text-[11px] font-semibold text-brand-dark/65">
+                              {formatLkr(Number(matchedRide.priceLkr))}
+                            </span>
+                          )}
                       </td>
 
                       {/* Status */}
@@ -559,7 +633,11 @@ export function CustomerDashboardClient({
                                 bookingTime: booking.bookingTime,
                                 passengers: booking.passengers,
                                 totalPrice: booking.totalPrice,
-                                currency: booking.currency
+                                currency: booking.currency,
+                                bookingType: booking.bookingType,
+                                tourPackageId: booking.tourPackageId,
+                                customTitle: booking.customTitle,
+                                specialRequests: booking.specialRequests
                               })
                             }
                             disabled={cancellingId === booking.id}
@@ -591,9 +669,6 @@ export function CustomerDashboardClient({
       {cancelModalBooking && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-          onClick={() => {
-            if (!cancellingId) setCancelModalBooking(null);
-          }}
         >
           <div
             className="bg-white rounded-3xl max-w-md w-full border border-brand-forest/20 shadow-2xl overflow-hidden"
@@ -682,10 +757,14 @@ export function CustomerDashboardClient({
                       Total Amount
                     </span>
                     <span className="font-extrabold text-sm text-[#164B35]">
-                      {formatCurrency(
-                        cancelModalBooking.totalPrice,
-                        cancelModalBooking.currency || "USD"
-                      )}
+                      {formatBookingAmount({
+                        totalPrice: cancelModalBooking.totalPrice,
+                        currency: cancelModalBooking.currency || "USD",
+                        bookingType: cancelModalBooking.bookingType,
+                        tourPackageId: cancelModalBooking.tourPackageId,
+                        customTitle: cancelModalBooking.customTitle,
+                        specialRequests: cancelModalBooking.specialRequests
+                      })}
                     </span>
                   </div>
                 )}

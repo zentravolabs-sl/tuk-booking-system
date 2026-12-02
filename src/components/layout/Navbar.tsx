@@ -13,8 +13,6 @@ import {
   Menu,
   X,
   Phone,
-  Search,
-  ShieldCheck,
   ArrowRight,
   User,
   LogOut,
@@ -23,8 +21,6 @@ import {
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/tours", label: "Tours" },
-  { href: "/offers", label: "Offers" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" }
@@ -283,17 +279,6 @@ export function Navbar({
                 <ArrowRight className="w-4 h-4 opacity-60" />
               </Link>
             )}
-
-            <Link
-              href="/track-booking"
-              onClick={() => setMobileOpen(false)}
-              className="px-4 py-3 rounded-xl text-sm font-medium text-[#E8B44C] hover:bg-white/5 flex items-center justify-between"
-            >
-              <span className="flex items-center gap-2">
-                <Search className="w-4 h-4" /> Track My Booking
-              </span>
-              <ArrowRight className="w-4 h-4 opacity-60" />
-            </Link>
           </div>
 
           <div className="pt-3 border-t border-white/10 flex flex-col gap-2.5">
@@ -302,14 +287,6 @@ export function Navbar({
                 <Phone className="w-3.5 h-3.5 text-[#E8B44C]" />
                 {phone}
               </a>
-              <Link
-                href="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-1 hover:text-[#E8B44C]"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#E8B44C]" />
-                Admin Panel
-              </Link>
             </div>
           </div>
         </div>

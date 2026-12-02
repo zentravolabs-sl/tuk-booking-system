@@ -110,7 +110,7 @@ export function TourPackageCard({
       {/* Card Body matching mockup */}
       <div className="p-6 flex-1 flex flex-col justify-between">
         <div>
-          <Link href={`/tours/${pkg.slug}`}>
+          <Link href={"/contact"}>
             <h3 className="font-serif text-xl font-bold text-[#202820] group-hover:text-[#164B35] transition-colors">
               {pkg.name}
             </h3>
@@ -143,7 +143,7 @@ export function TourPackageCard({
           </div>
 
           <Link
-            href={`/tours/${pkg.slug}`}
+            href={"/contact"}
             className="w-10 h-10 rounded-xl bg-[#164B35] hover:bg-[#0B3024] text-white flex items-center justify-center shadow-sm transition group-hover:scale-105"
             title="View Package"
           >

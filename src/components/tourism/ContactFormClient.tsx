@@ -74,7 +74,7 @@ export function ContactFormClient() {
           Send a Message to Our Ella Dispatch Desk
         </h2>
         <p className="text-xs sm:text-sm text-brand-dark/70 mt-1">
-          Ask about custom itineraries, group bookings, train station pickups, or long-distance transfers.
+          Ask about our tuk tuk rides and tours, availability, or anything else you'd like to know.
         </p>
       </div>
 

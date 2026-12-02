@@ -173,8 +173,8 @@ export function OurRidesSection({
       const res = await submitRideModalBookingAction({
         rideId: selectedRide?.id || null,
         selectedDestination,
-        priceUsd: selectedRide?.priceUsd || 0,
-        priceLkr: selectedRide?.priceLkr || 0,
+        priceUsd: (selectedRide?.priceUsd || 0) * (Number(passengers) || 1),
+        priceLkr: (selectedRide?.priceLkr || 0) * (Number(passengers) || 1),
         customerName,
         whatsappNumber,
         customerEmail,
@@ -284,7 +284,7 @@ export function OurRidesSection({
             <div className="p-5 pt-4 mt-2 border-t border-gray-100 flex items-center justify-between gap-3">
               <div>
                 <span className="text-[11px] text-gray-500 font-semibold uppercase tracking-wider block">
-                  Ride Price
+                  Price Per Person
                 </span>
                 <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
                   <span className="text-xl font-extrabold text-[#0B3024]">
@@ -312,7 +312,6 @@ export function OurRidesSection({
       {/* Book a Ride Modal */}
       {selectedRide && (
         <div
-          onClick={closeModal}
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
@@ -372,7 +371,7 @@ export function OurRidesSection({
                     <span className="text-gray-500">Fare:</span>
                     <span className="font-bold text-[#164B35]">
                       ${selectedRide.priceUsd} USD / Rs.{" "}
-                      {selectedRide.priceLkr.toLocaleString()}
+                      {selectedRide.priceLkr.toLocaleString()} per person
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -516,9 +515,13 @@ export function OurRidesSection({
                     <input
                       type="number"
                       min={1}
-                      max={20}
+                      max={3}
                       value={passengers}
-                      onChange={(e) => setPassengers(Number(e.target.value))}
+                      onChange={(e) =>
+                        setPassengers(
+                          Math.min(3, Math.max(0, Math.floor(Number(e.target.value) || 0)))
+                        )
+                      }
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-bold text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
                       required
                     />
@@ -537,10 +540,10 @@ export function OurRidesSection({
                   </div>
                   <div className="text-right">
                     <span className="text-lg font-extrabold text-[#0B3024] block">
-                      ${selectedRide.priceUsd.toFixed(selectedRide.priceUsd % 1 === 0 ? 0 : 2)} USD
+                      ${(selectedRide.priceUsd * (Number(passengers) || 1)).toFixed(selectedRide.priceUsd % 1 === 0 ? 0 : 2)} USD
                     </span>
                     <span className="text-xs font-bold text-[#164B35]">
-                      Rs. {selectedRide.priceLkr.toLocaleString()}
+                      Rs. {(selectedRide.priceLkr * (Number(passengers) || 1)).toLocaleString()} ({Number(passengers) || 1} pax)
                     </span>
                   </div>
                 </div>

@@ -501,7 +501,7 @@ model SiteSettings {
   phone               String   @default("0785089432")
   whatsapp            String   @default("+94785089432")
   email               String   @default("Kavithsasalanka@gmail.com")
-  address             String   @default("Main Street, Near Railway Station, Ella 90090, Sri Lanka")
+  address             String   @default("Divakara Sewana, Nadaduhinna, Hela Halpe")
   googleMapsEmbed     String?
   currency            String   @default("USD")
   exchangeRateLkr     Float    @default(305)

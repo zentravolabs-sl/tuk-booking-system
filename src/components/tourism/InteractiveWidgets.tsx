@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { cleanCountry } from "@/lib/review-country";
 import {
   Tag,
   Copy,
@@ -186,13 +187,13 @@ export function ReviewCard({
           <div>
             <p className="text-sm font-bold text-brand-dark">{review.customerName}</p>
             <p className="text-xs text-brand-dark/60">
-              {review.country} {review.travelDate ? `• ${review.travelDate}` : ""}
+              {[cleanCountry(review.country), review.travelDate].filter(Boolean).join(" • ")}
             </p>
           </div>
         </div>
         {review.tourTitle && (
           <span className="text-[11px] font-semibold bg-brand-cream text-brand-forest px-2.5 py-1 rounded-full border border-brand-forest/15 max-w-[140px] truncate">
-            {review.tourTitle}
+            {review.tourTitle.replace(/\s*\(Our Rides\)\s*$/i, "").trim()}
           </span>
         )}
       </div>

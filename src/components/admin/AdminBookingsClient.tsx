@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateBookingStatusAction } from "@/app/actions/admin-actions";
-import { formatCurrency } from "@/lib/utils";
+import { formatBookingAmount } from "@/lib/booking-revenue";
 import { BookingStatus } from "@prisma/client";
 import {
   Search,
@@ -244,7 +244,7 @@ export function AdminBookingsClient({
                 </td>
                 <td className="py-3.5 px-3 font-semibold">{b.passengers}</td>
                 <td className="py-3.5 px-3 font-extrabold text-brand-forest">
-                  {formatCurrency(b.totalPrice, b.currency)}
+                  {formatBookingAmount(b)}
                 </td>
                 <td className="py-3.5 px-3">
                   <span

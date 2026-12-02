@@ -34,21 +34,23 @@ export function AdminSettingsFormClient({
   const [email, setEmail] = useState(
     settings?.email || "Kavithsasalanka@gmail.com"
   );
-  const [address, setAddress] = useState(settings?.address || "");
+  const [address, setAddress] = useState(
+    settings?.address || "Divakara Sewana, Nadaduhinna, Hela Halpe"
+  );
   const [currency, setCurrency] = useState(settings?.currency || "USD");
-  const [exchangeRateLkr, setExchangeRateLkr] = useState(
+  const [exchangeRateLkr] = useState(
     settings?.exchangeRateLkr || 305
   );
-  const [airportTransferRate, setAirportTransferRate] = useState(
+  const [airportTransferRate] = useState(
     settings?.airportTransferRate || 95
   );
-  const [hotelPickupRate, setHotelPickupRate] = useState(
+  const [hotelPickupRate] = useState(
     settings?.hotelPickupRate || 8
   );
-  const [trainPickupRate, setTrainPickupRate] = useState(
+  const [trainPickupRate] = useState(
     settings?.trainPickupRate || 5
   );
-  const [customTourHourly, setCustomTourHourly] = useState(
+  const [customTourHourly] = useState(
     settings?.customTourHourly || 12
   );
   const [facebookUrl, setFacebookUrl] = useState(settings?.facebookUrl || "");
@@ -331,70 +333,6 @@ export function AdminSettingsFormClient({
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-brand-cream/60 border text-sm"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Transfer & Base Pricing Settings */}
-          <div className="space-y-4">
-            <h2 className="font-serif text-xl font-bold text-brand-dark border-b border-brand-forest/10 pb-2">
-              Transfer & Charter Pricing Settings
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-              <div>
-                <label className="block text-xs font-bold uppercase text-brand-forest mb-1">
-                  Airport Transfer ($)
-                </label>
-                <input
-                  type="number"
-                  value={airportTransferRate}
-                  onChange={(e) => setAirportTransferRate(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl bg-brand-cream/60 border text-sm font-bold"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-brand-forest mb-1">
-                  Hotel Pickup ($)
-                </label>
-                <input
-                  type="number"
-                  value={hotelPickupRate}
-                  onChange={(e) => setHotelPickupRate(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl bg-brand-cream/60 border text-sm font-bold"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-brand-forest mb-1">
-                  Train Station Pickup ($)
-                </label>
-                <input
-                  type="number"
-                  value={trainPickupRate}
-                  onChange={(e) => setTrainPickupRate(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl bg-brand-cream/60 border text-sm font-bold"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-brand-forest mb-1">
-                  Custom Hourly ($)
-                </label>
-                <input
-                  type="number"
-                  value={customTourHourly}
-                  onChange={(e) => setCustomTourHourly(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl bg-brand-cream/60 border text-sm font-bold"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-brand-forest mb-1">
-                  LKR Exchange Rate
-                </label>
-                <input
-                  type="number"
-                  value={exchangeRateLkr}
-                  onChange={(e) => setExchangeRateLkr(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl bg-brand-cream/60 border text-sm font-bold"
                 />
               </div>
             </div>
