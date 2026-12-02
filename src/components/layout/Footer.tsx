@@ -23,7 +23,7 @@ export function Footer({
 }) {
   const phone = settings?.phone || "0785089432";
   const whatsapp = (settings?.whatsapp || "+94785089432").replace(/[^0-9]/g, "");
-  const email = settings?.email || "Kavithsasalanka@gmail.com";
+  const email = settings?.email || "kavithsasalanka@gmail.com";
   const address = settings?.address || "Divakara Sewana, Nadaduhinna, Hela Halpe";
 
   return (

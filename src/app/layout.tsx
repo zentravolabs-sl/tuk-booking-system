@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
         {
           url:
             settings?.heroBackgroundImage ||
-            "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=1200&q=85",
+            "https://res.cloudinary.com/zdikto7r/image/upload/v1796210026/og-image_mpn0ty.webp",
           width: 1200,
           height: 630,
           alt: "Ella Tuk Tuk Taxi Service Sri Lanka"
@@ -69,7 +69,7 @@ export default function RootLayout({
       "Authentic local Tuk Tuk tours, Nine Arch Bridge excursions, waterfall adventures, and private transfers in Ella, Sri Lanka.",
     url: process.env.NEXT_PUBLIC_APP_URL || "https://ellatuktuktaxiservice.com",
     telephone: "0785089432",
-    email: "Kavithsasalanka@gmail.com",
+    email: "kavithsasalanka@gmail.com",
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
