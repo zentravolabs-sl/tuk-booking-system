@@ -5,5 +5,3 @@ export function cleanCountry(country?: string | null): string {
   const c = (country ?? "").trim();
   return !c || PLACEHOLDER.test(c) ? "" : c;
 }
-
-/*Backend Code*/
