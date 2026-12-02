@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GalleryClient } from "@/components/tourism/GalleryClient";
+import { RideMasonryGallery } from "@/components/tourism/RideMasonryGallery";
 import { Camera } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GalleryPage() {
-  const [settings, categories, images] = await Promise.all([
+  const [settings, categories, images, rides] = await Promise.all([
     prisma.siteSettings.findUnique({ where: { id: "default" } }),
     prisma.galleryCategory.findMany({
       where: { active: true },
@@ -25,6 +26,10 @@ export default async function GalleryPage() {
       where: { visible: true },
       include: { category: { select: { name: true, slug: true } } },
       orderBy: [{ featured: "desc" }, { sortOrder: "asc" }]
+    }),
+    prisma.ride.findMany({
+      where: { active: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
     })
   ]);
 
@@ -49,7 +54,15 @@ export default async function GalleryPage() {
       </section>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 w-full">
-        <GalleryClient categories={categories} images={images} />
+        <RideMasonryGallery rides={rides} />
+        {images.length > 0 && (
+          <div className="mt-20">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-brand-dark text-center mb-8">
+              More Highland Moments
+            </h2>
+            <GalleryClient categories={categories} images={images} />
+          </div>
+        )}
       </section>
 
       <Footer settings={settings} />

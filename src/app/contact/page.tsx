@@ -20,7 +20,7 @@ export default async function ContactPage() {
   const whatsapp = (settings?.whatsapp || "+94785089432").replace(/[^0-9]/g, "");
   const email = settings?.email || "Kavithsasalanka@gmail.com";
   const address =
-    settings?.address || "Main Street, Near Railway Station, Ella 90090, Sri Lanka";
+    settings?.address || "Divakara Sewana, Nadaduhinna, Hela Halpe";
 
   return (
     <div className="min-h-screen flex flex-col bg-brand-cream">
@@ -36,8 +36,8 @@ export default async function ContactPage() {
             Contact Our Local Team
           </h1>
           <p className="text-brand-cream/85 text-sm sm:text-base mt-3 max-w-2xl">
-            Whether you need an urgent pickup from Ella Railway Station or want help
-            planning a multi-day highland itinerary, we&apos;re here 24/7.
+            Have a question about our tuk tuk rides or tours in Ella? Send us a
+            message and our local team will get back to you as soon as possible.
           </p>
         </div>
       </section>

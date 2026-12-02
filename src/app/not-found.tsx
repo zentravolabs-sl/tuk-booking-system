@@ -28,7 +28,7 @@ export default function NotFound() {
             <ArrowRight className="w-3.5 h-3.5 text-brand-gold" />
           </Link>
           <Link
-            href="/tours"
+            href="/"
             className="px-6 py-3 rounded-full bg-brand-gold text-brand-deep text-xs font-extrabold"
           >
             Explore Tour Packages

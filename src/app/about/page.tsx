@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ReviewCard } from "@/components/tourism/InteractiveWidgets";
-import { ReviewSubmissionForm } from "@/components/tourism/ReviewSubmissionForm";
 import {
   HeartHandshake,
   ShieldCheck,
@@ -56,8 +55,8 @@ export default async function AboutPage() {
           <div className="relative rounded-3xl overflow-hidden shadow-premium border border-brand-forest/15 h-[420px]">
             <img
               src={
-                settings?.aboutImage ||
-                "https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=1400&q=85"
+                (settings?.aboutImage && !settings.aboutImage.includes("photo-1546708973-b339540b5162") ? settings.aboutImage : null) ||
+                "https://res.cloudinary.com/zdikto7r/image/upload/v1796121987/kavith_tuktuk/yadkjxkhyg7ewn164j1n.webp"
               }
               alt="Ella Highland Tea Valleys"
               className="w-full h-full object-cover"
@@ -79,6 +78,7 @@ export default async function AboutPage() {
             <h2 className="font-serif text-3xl font-bold text-brand-dark">
               More Than a Ride — Your Local Friends in Ella
             </h2>
+            <p className="text-base sm:text-lg font-medium text-brand-forest leading-relaxed">Born and raised in the Ella highlands, we know every winding road, hidden waterfall and secret viewpoint. Hop in and we will show you the real Ella, with a smile. Whether you want a sunrise ride up to Little Adam's Peak, a stop at the Nine Arch Bridge as the train rolls through, or a relaxed drive through the tea estates, we tailor every trip to your pace. Expect honest prices, friendly conversation, local food tips and photo stops along the way, so you leave with stories rather than just a ride.</p>
             <p className="text-sm sm:text-base text-brand-dark/80 leading-relaxed whitespace-pre-line">
               {settings?.aboutStory}
             </p>
@@ -94,15 +94,15 @@ export default async function AboutPage() {
             <div className="grid grid-cols-3 gap-4 pt-2">
               <div className="bg-white p-4 rounded-2xl border border-brand-forest/10 text-center">
                 <span className="block font-serif text-2xl font-black text-brand-forest">
-                  25+
+                  30+
                 </span>
                 <span className="text-xs text-brand-dark/65 font-medium">
-                  Local Owner-Drivers
+                  Scenic Destinations
                 </span>
               </div>
               <div className="bg-white p-4 rounded-2xl border border-brand-forest/10 text-center">
                 <span className="block font-serif text-2xl font-black text-brand-forest">
-                  12,000+
+                  1,000+
                 </span>
                 <span className="text-xs text-brand-dark/65 font-medium">
                   Happy Guests Hosted
@@ -110,7 +110,7 @@ export default async function AboutPage() {
               </div>
               <div className="bg-white p-4 rounded-2xl border border-brand-forest/10 text-center">
                 <span className="block font-serif text-2xl font-black text-brand-forest">
-                  4.98 ★
+                  4.8 ★
                 </span>
                 <span className="text-xs text-brand-dark/65 font-medium">
                   Verified Rating
@@ -172,10 +172,6 @@ export default async function AboutPage() {
           {reviews.map((r) => (
             <ReviewCard key={r.id} review={r} />
           ))}
-        </div>
-
-        <div className="max-w-3xl mx-auto pt-6">
-          <ReviewSubmissionForm />
         </div>
       </section>
 

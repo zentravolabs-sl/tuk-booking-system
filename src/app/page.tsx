@@ -1,17 +1,20 @@
 import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { cleanCountry } from "@/lib/review-country";
 import { getCurrentCustomer } from "@/lib/customer-auth";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import {
-  TourPackageCard
-} from "@/components/tourism/Cards";
+import { DayTourPackageSection } from "@/components/tourism/DayTourPackageSection";
 import { HeroCarousel } from "@/components/tourism/HeroCarousel";
 import { OurRidesSection } from "@/components/tourism/OurRidesSection";
+import { TestimonialsSlider } from "@/components/tourism/TestimonialsSlider";
 import {
   ShieldCheck,
   Headphones,
+  Phone,
+  Bike,
+  CheckCircle2,
   Tag,
   Leaf,
   ArrowRight,
@@ -32,7 +35,6 @@ export default async function HomePage() {
   const [
     settings,
     ourRides,
-    featuredPackages,
     activeOffers,
     approvedReviews,
     currentCustomer
@@ -41,17 +43,6 @@ export default async function HomePage() {
     prisma.ride.findMany({
       where: { active: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
-    }),
-    prisma.tourPackage.findMany({
-      where: { active: true },
-      include: {
-        destinations: {
-          include: { destination: { select: { name: true, slug: true } } },
-          orderBy: { stopOrder: "asc" }
-        }
-      },
-      orderBy: [{ featured: "desc" }, { popular: "desc" }],
-      take: 3
     }),
     prisma.offer.findMany({
       where: {
@@ -64,13 +55,11 @@ export default async function HomePage() {
     prisma.customerReview.findMany({
       where: { status: "APPROVED" },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-      take: 3
+      take: 12
     }),
     getCurrentCustomer()
   ]);
 
-  const topOffer = activeOffers[0];
-  const badgeLabels = ["Most Popular", "Best Value", "Nature & Waterfall"];
   const customerPrefill = currentCustomer
     ? {
         id: currentCustomer.id,
@@ -139,85 +128,8 @@ export default async function HomePage() {
       {/* 4B. OUR RIDES SECTION (Managed via Admin Panel with USD & Rs + Book a Ride Modal) */}
       <OurRidesSection rides={ourRides} initialCustomer={customerPrefill} />
 
-      {/* 5. HANDPICKED: OUR TOUR PACKAGES (3 Cards) */}
-      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="flex items-end justify-between mb-7">
-          <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#164B35]">
-              HANDPICKED
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#202820] mt-1">
-              Our Tour Packages
-            </h2>
-          </div>
-          <Link
-            href="/tours"
-            className="text-xs sm:text-sm font-bold text-[#202820] hover:text-[#164B35] flex items-center gap-1.5"
-          >
-            <span>View All Packages</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredPackages.map((pkg, idx) => (
-            <TourPackageCard
-              key={pkg.id}
-              pkg={pkg}
-              badgeLabel={badgeLabels[idx]}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* 6. SPECIAL OFFER PANORAMIC BANNER */}
-      <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="relative rounded-3xl overflow-hidden bg-[#0B3024] text-white shadow-premium min-h-[270px] flex items-center">
-          <img
-            src={
-              topOffer?.image && !topOffer.image.includes("images.unsplash.com")
-                ? topOffer.image
-                : "/images/offers/offer-highland-welcome.jpg"
-            }
-            alt="Special Offer Ella Tea Hills"
-            className="absolute inset-0 w-full h-full object-cover opacity-70"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B3024] via-[#0B3024]/80 to-transparent" />
-
-          <div className="relative z-10 p-8 sm:p-12 max-w-xl">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-white/85">
-              SPECIAL OFFER
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-white mt-2 leading-tight">
-              Up to{" "}
-              <span className="text-[#E8B44C]">
-                {topOffer ? `${topOffer.discountValue}% Off` : "20% Off"}
-              </span>{" "}
-              <br />
-              on Ella Tour Packages
-            </h2>
-            <p className="text-xs sm:text-sm text-white/85 mt-3 leading-relaxed">
-              {topOffer?.description ||
-                "Book your next adventure today and save more on selected highland packages!"}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link
-                href="/#our-rides"
-                className="px-6 py-3 rounded-full bg-[#E8B44C] hover:bg-[#f3c15a] text-[#0B3024] font-extrabold text-xs sm:text-sm shadow-md transition inline-flex items-center gap-2"
-              >
-                <span>Book Now</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/offers"
-                className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition"
-              >
-                View Promo Codes
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 5. SINGLE DAY TOUR PACKAGE (requested like a ride) */}
+      <DayTourPackageSection initialCustomer={customerPrefill} />
 
       {/* 7. WHY CHOOSE US: EXPERIENCE TRAVEL WITH CONFIDENCE + 4 STATS */}
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
@@ -234,9 +146,9 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 lg:gap-10 w-full lg:w-auto">
             {[
               { icon: Award, value: "5+", label: "Years of Experience" },
-              { icon: Users, value: "10K+", label: "Happy Travelers" },
-              { icon: MapPin, value: "50+", label: "Tour Packages" },
-              { icon: Star, value: "4.9/5", label: "Customer Rating" }
+              { icon: Users, value: "1000+", label: "Happy Travelers" },
+              { icon: MapPin, value: "30+", label: "Scenic Destinations" },
+              { icon: Star, value: "4.8/5", label: "Customer Rating" }
             ].map((stat, i) => {
               const Icon = stat.icon;
               return (
@@ -258,68 +170,86 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8. TESTIMONIALS: WHAT OUR TRAVELERS SAY (3 Cards matching mockup) */}
-      <section className="py-12 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="flex items-end justify-between mb-7">
-          <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#164B35]">
-              TESTIMONIALS
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#202820] mt-1">
-              What Our Travelers Say
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/about#reviews"
-              className="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-[#164B35] hover:text-white transition"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/about#reviews"
-              className="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-[#164B35] hover:text-white transition"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
+      {/* BIKE RENTAL SECTION */}
+      <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="relative overflow-hidden rounded-[2rem] bg-[#0B3024] text-white shadow-premium">
+          <img
+            src="/images/ella-hero-nine-arch.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B3024] via-[#0B3024]/85 to-[#164B35]/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B3024]/70 via-transparent to-transparent" />
+          <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[#E8B44C]/20 blur-3xl" />
+          <div className="absolute -left-20 -bottom-20 w-72 h-72 rounded-full bg-white/10 blur-3xl" />
+          <Bike className="absolute right-6 bottom-4 w-56 h-56 sm:w-72 sm:h-72 text-white/[0.06] -rotate-6" />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {approvedReviews.map((rev) => (
-            <div
-              key={rev.id}
-              className="bg-white rounded-3xl p-6 border border-gray-100 shadow-card flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-11 h-11 rounded-full bg-[#164B35] text-[#E8B44C] font-bold flex items-center justify-center text-sm shrink-0">
-                    {rev.customerName.charAt(0)}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-[#202820]">
-                      {rev.customerName}
-                    </h4>
-                    <div className="flex items-center gap-0.5 text-[#E8B44C] mt-0.5">
-                      {Array.from({ length: rev.rating }).map((_, idx) => (
-                        <Star
-                          key={idx}
-                          className="w-3.5 h-3.5 fill-[#E8B44C] text-[#E8B44C]"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                  &ldquo;{rev.comment}&rdquo;
+          <div className="relative z-10 grid md:grid-cols-2 gap-8 p-8 sm:p-12 items-center">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#E8B44C] text-[#0B3024] text-[11px] font-extrabold uppercase tracking-[0.18em] px-3.5 py-1.5">
+                <Bike className="w-3.5 h-3.5" /> Bike Rental
+              </span>
+              <h2 className="font-serif text-3xl sm:text-5xl font-bold mt-4 leading-tight">
+                Explore Ella on <span className="text-[#E8B44C]">Two Wheels</span>
+              </h2>
+              <p className="text-sm text-white/80 mt-3 leading-relaxed max-w-md">
+                Ride at your own pace through tea hills, waterfalls and viewpoints.
+              </p>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {["Full-day rental", "Flexible pickup", "Great for explorers"].map((t) => (
+                  <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1.5 text-xs font-semibold">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#E8B44C]" /> {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:justify-self-end w-full max-w-sm">
+              <div className="relative rounded-3xl bg-white/10 backdrop-blur border border-white/20 p-6 text-center">
+                <span className="absolute -top-3 right-5 rounded-full bg-red-500 text-white text-[11px] font-extrabold px-3 py-1 shadow-lg">
+                  SAVE Rs 500
+                </span>
+                <p className="text-xs uppercase tracking-widest text-white/70">Special price</p>
+                <p className="mt-1 text-white/60 line-through font-semibold">Usual Rs 3,500</p>
+                <p className="font-serif text-5xl sm:text-6xl font-black text-[#E8B44C] leading-none mt-1">
+                  Rs 3,000
                 </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
-                <span>{rev.country}</span>
-                <span>{rev.tourTitle || "Verified Guest"}</span>
+                <p className="text-sm text-white/80 mt-1">per day</p>
+                <a
+                  href={`tel:${settings?.phone || "0785089432"}`}
+                  className="mt-5 w-full px-6 py-3.5 rounded-full bg-[#E8B44C] hover:bg-[#f3c15a] text-[#0B3024] font-extrabold text-sm shadow-lg transition inline-flex items-center justify-center gap-2"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>Call {settings?.phone || "0785089432"}</span>
+                </a>
+                <p className="text-[11px] text-white/60 mt-3">Call for more details</p>
               </div>
             </div>
-          ))}
+          </div>
+        </div>
+      </section>
+      {/* 8. TESTIMONIALS: WHAT OUR TRAVELERS SAY */}
+      <section className="py-12 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="mb-7">
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#164B35]">
+            TESTIMONIALS
+          </span>
+          <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#202820] mt-1">
+            What Our Travelers Say
+          </h2>
+        </div>
+        <div className="relative">
+          <TestimonialsSlider
+            reviews={approvedReviews.map((rev) => ({
+              id: rev.id,
+              customerName: rev.customerName,
+              rating: rev.rating,
+              comment: rev.comment,
+              country: cleanCountry(rev.country),
+              tourTitle: rev.tourTitle?.replace(/\s*\(Our Rides\)\s*$/i, "").trim() || "Verified Guest"
+            }))}
+          />
         </div>
       </section>
 
@@ -352,7 +282,7 @@ export default async function HomePage() {
               date: "Nov 18, 2026",
               image:
                 "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=1000&q=80",
-              href: "/tours"
+              href: "/"
             },
             {
               tag: "Travel Tips",
@@ -360,15 +290,15 @@ export default async function HomePage() {
               date: "Nov 10, 2026",
               image:
                 "https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=1000&q=80",
-              href: "/tours"
+              href: "/"
             },
             {
               tag: "Highlights",
-              title: "Ravana & Diyaluma Falls – A Must Visit in Ella",
+              title: "Ravana & Diyaluma Falls â€“ A Must Visit in Ella",
               date: "Nov 05, 2026",
               image:
                 "https://images.unsplash.com/photo-1588598198321-9735fd52455b?auto=format&fit=crop&w=1000&q=80",
-              href: "/tours"
+              href: "/"
             }
           ].map((post, idx) => (
             <Link

@@ -15,7 +15,11 @@ export const metadata: Metadata = {
     "View your booked Ella Tuk Tuk tour packages, local ride details, itinerary stops, and assigned driver status."
 };
 
-export default async function CustomerDashboardPage() {
+export default async function CustomerDashboardPage({
+  searchParams
+}: {
+  searchParams?: { tab?: string };
+}) {
   const customer = await getCurrentCustomer();
 
   if (!customer) {
@@ -87,6 +91,16 @@ export default async function CustomerDashboardPage() {
     })
   ]);
 
+  const reviewedRows = await prisma.customerReview.findMany({
+    where: {
+      bookingReference: { in: bookings.map((b) => b.bookingReference) }
+    },
+    select: { bookingReference: true }
+  });
+  const reviewedReferences = reviewedRows
+    .map((r) => r.bookingReference)
+    .filter((r): r is string => Boolean(r));
+
   return (
     <div className="min-h-screen flex flex-col bg-brand-cream">
       <Navbar
@@ -110,6 +124,8 @@ export default async function CustomerDashboardPage() {
           }}
           bookings={bookings}
           ridesCatalog={ridesCatalog}
+          reviewedReferences={reviewedReferences}
+          initialTab={searchParams?.tab}
           whatsappNumber={settings?.whatsapp || "+94785089432"}
         />
       </main>

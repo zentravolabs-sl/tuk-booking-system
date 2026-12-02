@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { cleanCountry } from "@/lib/review-country";
 import { getCurrentCustomer } from "@/lib/customer-auth";
 import { calculateServerBookingPrice } from "@/lib/pricing";
 import {
@@ -187,6 +188,9 @@ export async function submitBookingAction(rawValues: BookingFormValues) {
       bookingTime: booking.bookingTime,
       pickupLocation: booking.pickupLocation,
       passengers: booking.passengers,
+      currency: booking.currency,
+      bookingType: booking.bookingType,
+      tourPackageId: booking.tourPackageId,
       basePrice: booking.basePrice,
       additionalCharges: booking.additionalCharges,
       itemDiscount: booking.itemDiscount,
@@ -357,6 +361,87 @@ export async function submitCustomerReviewAction(rawValues: {
   return { success: true };
 }
 
+export async function submitBookingReviewAction(input: {
+  bookingId: string;
+  rating: number;
+  title: string;
+  comment: string;
+}) {
+  const customer = await getCurrentCustomer();
+  if (!customer) {
+    return { success: false, error: "Please sign in to add a review." };
+  }
+
+  const rating = Math.round(Number(input.rating));
+  const title = sanitizeText(input.title || "");
+  const comment = sanitizeText(input.comment || "");
+  if (!(rating >= 1 && rating <= 5)) {
+    return { success: false, error: "Please select a rating between 1 and 5." };
+  }
+  if (comment.length < 10) {
+    return { success: false, error: "Please write at least 10 characters in your review." };
+  }
+
+  const booking = await prisma.booking.findUnique({
+    where: { id: input.bookingId },
+    include: { destination: true, tourPackage: true, items: true }
+  });
+  const owns =
+    booking &&
+    (booking.customerId === customer.id ||
+      booking.customerEmail.toLowerCase() === customer.email.toLowerCase());
+  if (!booking || !owns) {
+    return { success: false, error: "Booking not found." };
+  }
+  if (booking.status !== "COMPLETED") {
+    return { success: false, error: "You can review a ride once it is completed." };
+  }
+
+  const existing = await prisma.customerReview.findFirst({
+    where: { bookingReference: booking.bookingReference }
+  });
+  if (existing) {
+    return { success: false, error: "You have already reviewed this ride." };
+  }
+
+  const tourTitle = (
+    booking.tourPackage?.name ||
+    booking.destination?.name ||
+    booking.customTitle ||
+    booking.items?.[0]?.title ||
+    "Ella Tuk Tuk Experience"
+  )
+    .replace(/\s*\(Our Rides\)\s*$/i, "")
+    .trim();
+
+  await prisma.customerReview.create({
+    data: {
+      customerName: customer.fullName,
+      customerEmail: customer.email.toLowerCase(),
+      country:
+        cleanCountry(customer.country) ||
+        cleanCountry(booking.customerCountry) ||
+        "International",
+      rating,
+      title,
+      comment,
+      bookingReference: booking.bookingReference,
+      tourTitle,
+      destinationId: booking.destinationId || null,
+      tourPackageId: booking.tourPackageId || null,
+      status: ReviewStatus.PENDING,
+      travelDate: new Date(booking.bookingDate).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric"
+      })
+    }
+  });
+
+  revalidatePath("/admin/reviews");
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
 export async function submitRideModalBookingAction(
   rawValues: RideBookingModalValues
 ) {
@@ -400,6 +485,10 @@ export async function submitRideModalBookingAction(
     const passengers = data.passengers;
     const priceUsd = Number(data.priceUsd) || 0;
     const priceLkr = Number(data.priceLkr) || 0;
+    const bookingType = data.bookingType || "DESTINATION_RIDE";
+    const isLkrOnly = priceUsd <= 0 && priceLkr > 0;
+    const currency = isLkrOnly ? "LKR" : "USD";
+    const storedPrice = isLkrOnly ? priceLkr : priceUsd;
 
     let bookingReference = generateBookingReference();
 
@@ -415,15 +504,15 @@ export async function submitRideModalBookingAction(
       const customer = await prisma.customer.upsert({
         where: { email: customerEmail },
         update: {
-          fullName: customerName,
-          phone: whatsappNumber,
+          fullName: sanitizeText(data.customerName),
+          phone: sanitizeText(data.whatsappNumber),
           totalBookings: { increment: 1 },
           totalSpent: { increment: priceUsd }
         },
         create: {
-          fullName: customerName,
+          fullName: sanitizeText(data.customerName),
           email: customerEmail,
-          phone: whatsappNumber,
+          phone: sanitizeText(data.whatsappNumber),
           country: "Sri Lanka / International",
           totalBookings: 1,
           totalSpent: priceUsd
@@ -433,9 +522,12 @@ export async function submitRideModalBookingAction(
       await prisma.booking.create({
         data: {
           bookingReference,
-          bookingType: "DESTINATION_RIDE",
+          bookingType,
           customerId: customer.id,
-          customTitle: `${selectedDestination} (Our Rides)`,
+          customTitle:
+            bookingType === "TOUR_PACKAGE"
+              ? selectedDestination
+              : `${selectedDestination} (Our Rides)`,
           customerName,
           customerEmail,
           customerPhone: whatsappNumber,
@@ -443,22 +535,29 @@ export async function submitRideModalBookingAction(
           passengers,
           bookingDate: new Date(pickupDate),
           bookingTime: pickupTime,
-          pickupLocation: "Ella Pickup (Our Rides Quick Booking)",
-          specialRequests: priceLkr
-            ? `Booked from Our Rides section. Rate: $${priceUsd} USD / Rs. ${priceLkr.toLocaleString()}`
-            : "Booked from Our Rides section.",
-          currency: "USD",
-          basePrice: priceUsd,
-          totalPrice: priceUsd,
+          pickupLocation:
+            bookingType === "TOUR_PACKAGE"
+              ? "Ella Pickup (Day Tour Package)"
+              : "Ella Pickup (Our Rides Quick Booking)",
+          specialRequests:
+            bookingType === "TOUR_PACKAGE"
+              ? `Booked from Tour Package section. Rate: Rs. ${priceLkr.toLocaleString()} per day`
+              : priceLkr
+                ? `Booked from Our Rides section. Rate: ${priceUsd ? `$${priceUsd} USD / ` : ""}Rs. ${priceLkr.toLocaleString()}`
+                : "Booked from Our Rides section.",
+          currency,
+          basePrice: storedPrice,
+          totalPrice: storedPrice,
           items: {
             create: [
               {
-                itemType: "OUR_RIDE",
+                itemType:
+                  bookingType === "TOUR_PACKAGE" ? "TOUR_PACKAGE" : "OUR_RIDE",
                 title: selectedDestination,
                 quantity: 1,
-                unitPrice: priceUsd,
+                unitPrice: storedPrice,
                 discount: 0,
-                totalPrice: priceUsd
+                totalPrice: storedPrice
               }
             ]
           }
@@ -471,6 +570,7 @@ export async function submitRideModalBookingAction(
     // Send email notification to ADMIN_NOTIFICATION_EMAIL from .env
     const emailResult = await sendRideBookingAdminEmail({
       bookingReference,
+      bookingType,
       selectedDestination,
       priceUsd,
       priceLkr,

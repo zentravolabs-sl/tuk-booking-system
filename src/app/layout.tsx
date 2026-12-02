@@ -73,9 +73,8 @@ export default function RootLayout({
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Main Street, Near Railway Station",
+      streetAddress: "Divakara Sewana, Nadaduhinna, Hela Halpe",
       addressLocality: "Ella",
-      postalCode: "90090",
       addressCountry: "LK"
     },
     geo: {

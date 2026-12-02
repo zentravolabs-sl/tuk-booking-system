@@ -5,19 +5,24 @@ import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { formatCurrency } from "@/lib/utils";
 import {
+  formatBookingAmount,
+  formatLkr,
+  getBookingRevenue
+} from "@/lib/booking-revenue";
+import {
   CalendarCheck,
   Clock,
-  CheckCircle2,
   BadgeDollarSign,
-  MapPin,
-  Package,
+  Wallet,
   TrendingUp,
   Plus,
   ArrowRight,
-  Tag
+  BarChart3
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+const REVENUE_STATUSES = new Set(["CONFIRMED", "IN_PROGRESS", "COMPLETED"]);
 
 export default async function AdminDashboardPage() {
   const admin = await requireAdmin();
@@ -26,38 +31,19 @@ export default async function AdminDashboardPage() {
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const [
-    todaysBookings,
-    pendingBookings,
-    confirmedBookings,
-    completedBookings,
-    monthlyBookings,
-    allBookings,
-    activeDestinationsCount,
-    activePackagesCount,
-    recentBookings,
-    popularDestinations
-  ] = await Promise.all([
-    prisma.booking.count({
-      where: { createdAt: { gte: startOfToday } }
-    }),
-    prisma.booking.count({
-      where: { status: "PENDING" }
-    }),
-    prisma.booking.count({
-      where: { status: "CONFIRMED" }
-    }),
-    prisma.booking.count({
-      where: { status: "COMPLETED" }
-    }),
-    prisma.booking.count({
-      where: { createdAt: { gte: startOfMonth } }
-    }),
+  const [allBookings, recentBookings, siteSettings] = await Promise.all([
     prisma.booking.findMany({
-      select: { totalPrice: true, status: true, createdAt: true }
+      select: {
+        totalPrice: true,
+        currency: true,
+        status: true,
+        createdAt: true,
+        bookingType: true,
+        tourPackageId: true,
+        customTitle: true,
+        specialRequests: true
+      }
     }),
-    prisma.destination.count({ where: { active: true } }),
-    prisma.tourPackage.count({ where: { active: true } }),
     prisma.booking.findMany({
       include: {
         destination: { select: { name: true } },
@@ -66,26 +52,152 @@ export default async function AdminDashboardPage() {
       orderBy: { createdAt: "desc" },
       take: 8
     }),
-    prisma.destination.findMany({
-      where: { active: true },
-      include: {
-        _count: { select: { bookings: true } }
-      },
-      orderBy: { popular: "desc" },
-      take: 5
+    prisma.siteSettings.findUnique({
+      where: { id: "default" },
+      select: { exchangeRateLkr: true }
     })
   ]);
 
-  const totalRevenue = allBookings
-    .filter((b) => ["CONFIRMED", "IN_PROGRESS", "COMPLETED"].includes(b.status))
-    .reduce((sum, b) => sum + b.totalPrice, 0);
+  const exchangeRateLkr = siteSettings?.exchangeRateLkr || 305;
+
+  let todaysBookings = 0;
+  let todaysRevenueUsd = 0;
+  let todaysRevenueLkr = 0;
+  let thisMonthBookings = 0;
+  let thisMonthRevenueUsd = 0;
+  let thisMonthRevenueLkr = 0;
 
   const statusCounts = {
-    PENDING: pendingBookings,
-    CONFIRMED: confirmedBookings,
-    COMPLETED: completedBookings,
-    CANCELLED: allBookings.filter((b) => b.status === "CANCELLED" || b.status === "REJECTED").length
+    PENDING: 0,
+    CONFIRMED: 0,
+    COMPLETED: 0,
+    CANCELLED: 0
   };
+
+  for (const b of allBookings) {
+    const createdAt = new Date(b.createdAt);
+    const isRevenueStatus = REVENUE_STATUSES.has(b.status);
+    const rev = isRevenueStatus ? getBookingRevenue(b) : null;
+
+    if (createdAt >= startOfToday) {
+      todaysBookings += 1;
+      if (rev) {
+        todaysRevenueUsd += rev.usd;
+        todaysRevenueLkr += rev.lkr;
+      }
+    }
+
+    if (createdAt >= startOfMonth) {
+      thisMonthBookings += 1;
+      if (rev) {
+        thisMonthRevenueUsd += rev.usd;
+        thisMonthRevenueLkr += rev.lkr;
+      }
+    }
+
+    if (b.status === "PENDING") {
+      statusCounts.PENDING += 1;
+    } else if (b.status === "CONFIRMED") {
+      statusCounts.CONFIRMED += 1;
+    } else if (b.status === "COMPLETED") {
+      statusCounts.COMPLETED += 1;
+    } else if (b.status === "CANCELLED" || b.status === "REJECTED") {
+      statusCounts.CANCELLED += 1;
+    }
+  }
+
+  const monthlyRevenueSeries = Array.from({ length: 12 }, (_, idx) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - (11 - idx), 1);
+    const targetYear = date.getFullYear();
+    const targetMonth = date.getMonth();
+
+    let revenueUsd = 0;
+    let revenueLkr = 0;
+    let bookings = 0;
+
+    for (const b of allBookings) {
+      const createdAt = new Date(b.createdAt);
+      if (
+        createdAt.getFullYear() === targetYear &&
+        createdAt.getMonth() === targetMonth
+      ) {
+        bookings += 1;
+        if (REVENUE_STATUSES.has(b.status)) {
+          const rev = getBookingRevenue(b);
+          revenueUsd += rev.usd;
+          revenueLkr += rev.lkr;
+        }
+      }
+    }
+
+    const combinedUsdValue = revenueUsd + revenueLkr / exchangeRateLkr;
+
+    return {
+      key: `${targetYear}-${targetMonth}`,
+      month: date.toLocaleString("en-US", { month: "short" }),
+      yearShort: String(targetYear).slice(-2),
+      revenueUsd,
+      revenueLkr,
+      combinedUsdValue,
+      bookings,
+      isCurrentMonth:
+        targetYear === now.getFullYear() && targetMonth === now.getMonth()
+    };
+  });
+
+  const maxMonthlyCombined = Math.max(
+    ...monthlyRevenueSeries.map((m) => m.combinedUsdValue),
+    0
+  );
+  const twelveMonthRevenueUsd = monthlyRevenueSeries.reduce(
+    (sum, m) => sum + m.revenueUsd,
+    0
+  );
+  const twelveMonthRevenueLkr = monthlyRevenueSeries.reduce(
+    (sum, m) => sum + m.revenueLkr,
+    0
+  );
+
+  const formatRevenueSummary = (usd: number, lkr: number) => {
+    if (usd > 0 && lkr > 0) {
+      return {
+        primary: formatCurrency(usd, "USD"),
+        secondary: `+ ${formatLkr(lkr)}`,
+        secondaryTone: "text-brand-forest font-bold",
+        sub: "Rides (USD) + Tour Packages (LKR)"
+      };
+    }
+    if (usd === 0 && lkr > 0) {
+      return {
+        primary: formatLkr(lkr),
+        secondary: "$0 USD Rides • Tour Packages (LKR)",
+        secondaryTone: "text-brand-dark/65 font-semibold",
+        sub: "Confirmed & completed"
+      };
+    }
+    return {
+      primary: formatCurrency(usd, "USD"),
+      secondary: "Rs. 0 Tour Packages",
+      secondaryTone: "text-brand-dark/65 font-semibold",
+      sub: "Confirmed & completed"
+    };
+  };
+
+  const todayRevDisplay = formatRevenueSummary(
+    todaysRevenueUsd,
+    todaysRevenueLkr
+  );
+  const monthRevDisplay = formatRevenueSummary(
+    thisMonthRevenueUsd,
+    thisMonthRevenueLkr
+  );
+
+  const twelveMonthBadgeText =
+    twelveMonthRevenueUsd > 0 && twelveMonthRevenueLkr > 0
+      ? `${formatCurrency(twelveMonthRevenueUsd, "USD")} + ${formatLkr(twelveMonthRevenueLkr)}`
+      : twelveMonthRevenueLkr > 0
+        ? formatLkr(twelveMonthRevenueLkr)
+        : formatCurrency(twelveMonthRevenueUsd, "USD");
 
   return (
     <AdminShell admin={admin}>
@@ -106,6 +218,13 @@ export default async function AdminDashboardPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
+              href="/admin/reports"
+              className="px-4 py-2.5 rounded-xl bg-brand-gold hover:bg-[#f3c15a] text-brand-deep text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              Reports
+            </Link>
+            <Link
               href="/admin/rides"
               className="px-4 py-2.5 rounded-xl bg-brand-forest hover:bg-brand-deep text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition"
             >
@@ -113,113 +232,79 @@ export default async function AdminDashboardPage() {
               Add Ride
             </Link>
             <Link
-              href="/admin/destinations"
-              className="px-4 py-2.5 rounded-xl bg-brand-forest hover:bg-brand-deep text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition"
-            >
-              <Plus className="w-3.5 h-3.5 text-brand-gold" />
-              Add Destination
-            </Link>
-            <Link
-              href="/admin/tours"
-              className="px-4 py-2.5 rounded-xl bg-brand-gold hover:bg-[#f3c15a] text-brand-deep text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Create Tour Package
-            </Link>
-            <Link
-              href="/admin/offers"
-              className="px-4 py-2.5 rounded-xl bg-brand-cream border border-brand-forest/20 text-brand-forest hover:bg-brand-forest/5 text-xs font-bold flex items-center gap-1.5 transition"
-            >
-              <Tag className="w-3.5 h-3.5" />
-              Create Offer
-            </Link>
-            <Link
               href="/admin/bookings?status=PENDING"
               className="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-1.5 transition"
             >
               <Clock className="w-3.5 h-3.5" />
-              Pending ({pendingBookings})
+              Pending ({statusCounts.PENDING})
             </Link>
           </div>
         </div>
 
-        {/* 8 Required Overview Stat Cards */}
+        {/* 4 Overview KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             {
               label: "Today's Bookings",
               value: todaysBookings,
+              secondary: null as string | null,
+              secondaryTone: "",
               sub: "Received today",
               icon: CalendarCheck,
               color: "bg-brand-forest text-brand-gold"
             },
             {
-              label: "Pending Bookings",
-              value: pendingBookings,
-              sub: "Awaiting confirmation",
-              icon: Clock,
-              color: "bg-amber-500 text-white"
-            },
-            {
-              label: "Confirmed Bookings",
-              value: confirmedBookings,
-              sub: "Scheduled rides",
-              icon: CheckCircle2,
-              color: "bg-emerald-600 text-white"
-            },
-            {
-              label: "Completed Bookings",
-              value: completedBookings,
-              sub: "Successfully hosted",
-              icon: CheckCircle2,
-              color: "bg-brand-deep text-brand-gold"
-            },
-            {
-              label: "Monthly Bookings",
-              value: monthlyBookings,
-              sub: "Current calendar month",
-              icon: TrendingUp,
-              color: "bg-brand-forest text-white"
-            },
-            {
-              label: "Total Revenue",
-              value: formatCurrency(totalRevenue, "USD"),
-              sub: "Confirmed & completed",
+              label: "Today's Revenue",
+              value: todayRevDisplay.primary,
+              secondary: todayRevDisplay.secondary,
+              secondaryTone: todayRevDisplay.secondaryTone,
+              sub: todayRevDisplay.sub,
               icon: BadgeDollarSign,
               color: "bg-brand-gold text-brand-deep"
             },
             {
-              label: "Active Destinations",
-              value: activeDestinationsCount,
-              sub: "Published on website",
-              icon: MapPin,
-              color: "bg-brand-forest text-brand-gold"
+              label: "This Month's Bookings",
+              value: thisMonthBookings,
+              secondary: null as string | null,
+              secondaryTone: "",
+              sub: "Current calendar month",
+              icon: TrendingUp,
+              color: "bg-emerald-600 text-white"
             },
             {
-              label: "Active Packages",
-              value: activePackagesCount,
-              sub: "Curated multi-stop tours",
-              icon: Package,
-              color: "bg-brand-deep text-white"
+              label: "This Month's Revenue",
+              value: monthRevDisplay.primary,
+              secondary: monthRevDisplay.secondary,
+              secondaryTone: monthRevDisplay.secondaryTone,
+              sub: monthRevDisplay.sub,
+              icon: Wallet,
+              color: "bg-brand-deep text-brand-gold"
             }
           ].map((stat, idx) => {
             const Icon = stat.icon;
             return (
               <div
                 key={idx}
-                className="bg-white rounded-3xl p-5 border border-brand-forest/10 shadow-card flex items-center justify-between"
+                className="bg-white rounded-3xl p-5 border border-brand-forest/10 shadow-card flex items-center justify-between gap-3"
               >
-                <div>
+                <div className="min-w-0">
                   <span className="text-xs font-bold uppercase tracking-wider text-brand-dark/55">
                     {stat.label}
                   </span>
-                  <p className="font-serif text-2xl sm:text-3xl font-black text-brand-dark mt-1">
+                  <p className="font-serif text-2xl sm:text-3xl font-black text-brand-dark mt-1 truncate">
                     {stat.value}
                   </p>
-                  <span className="text-[11px] text-brand-dark/60">{stat.sub}</span>
+                  {stat.secondary && (
+                    <p className={`text-xs mt-0.5 truncate ${stat.secondaryTone}`}>
+                      {stat.secondary}
+                    </p>
+                  )}
+                  <span className="text-[11px] text-brand-dark/60 block mt-0.5">
+                    {stat.sub}
+                  </span>
                 </div>
                 <div
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${stat.color}`}
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm shrink-0 ${stat.color}`}
                 >
                   <Icon className="w-6 h-6" />
                 </div>
@@ -228,134 +313,159 @@ export default async function AdminDashboardPage() {
           })}
         </div>
 
-        {/* Analytics Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Booking Status & Monthly Revenue Chart */}
-          <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-7 border border-brand-forest/15 shadow-card">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="font-serif text-xl font-bold text-brand-dark">
-                  Booking Trends & Monthly Revenue
-                </h2>
-                <p className="text-xs text-brand-dark/65">
-                  Highland tourism volume across the last 6 months
-                </p>
+        {/* 12-Month Revenue Analytics Card */}
+        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-brand-forest/15 shadow-card">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 className="font-serif text-xl font-bold text-brand-dark">
+                12-Month Revenue Overview
+              </h2>
+              <p className="text-xs text-brand-dark/65">
+                Confirmed &amp; completed rides (USD) and tour package revenue (LKR) across the last 12 months
+              </p>
+              <div className="flex flex-wrap items-center gap-4 mt-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-dark/75">
+                  <span className="w-2.5 h-2.5 rounded-full bg-brand-forest inline-block" />
+                  Rides (USD)
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-dark/75">
+                  <span className="w-2.5 h-2.5 rounded-full bg-brand-gold inline-block" />
+                  Tour Packages (LKR)
+                </span>
               </div>
-              <span className="text-xs font-bold text-brand-forest bg-brand-forest/10 px-3 py-1 rounded-full">
-                Live Neon DB Metrics
-              </span>
             </div>
+            <span className="text-xs font-bold text-brand-forest bg-brand-forest/10 px-3 py-1.5 rounded-full self-start sm:self-auto">
+              12-Month Total: {twelveMonthBadgeText}
+            </span>
+          </div>
 
-            <div className="grid grid-cols-6 gap-3 items-end h-44 pt-6 px-2 border-b border-brand-forest/10">
-              {[
-                { month: "Jun", bookings: 18, rev: "$640", height: "45%" },
-                { month: "Jul", bookings: 26, rev: "$920", height: "62%" },
-                { month: "Aug", bookings: 34, rev: "$1,280", height: "78%" },
-                { month: "Sep", bookings: 29, rev: "$1,050", height: "68%" },
-                { month: "Oct", bookings: 38, rev: "$1,490", height: "88%" },
-                {
-                  month: "Nov",
-                  bookings: Math.max(12, allBookings.length * 4),
-                  rev: formatCurrency(Math.max(450, totalRevenue), "USD"),
-                  height: "100%"
-                }
-              ].map((bar, i) => (
-                <div key={i} className="flex flex-col items-center gap-2 h-full justify-end">
-                  <span className="text-[10px] font-bold text-brand-forest">
-                    {bar.rev}
-                  </span>
+          <div className="overflow-x-auto">
+            <div className="min-w-[760px] grid grid-cols-12 gap-2 sm:gap-3 h-64 pt-4 px-2 border-b border-brand-forest/10">
+              {monthlyRevenueSeries.map((bar) => {
+                const hasRevenue =
+                  bar.combinedUsdValue > 0 && maxMonthlyCombined > 0;
+                const barHeight = hasRevenue
+                  ? `${Math.max(12, Math.round((bar.combinedUsdValue / maxMonthlyCombined) * 100))}%`
+                  : "6px";
+
+                const lkrUsdEq = bar.revenueLkr / exchangeRateLkr;
+                const usdSharePct =
+                  bar.combinedUsdValue > 0
+                    ? Math.round((bar.revenueUsd / bar.combinedUsdValue) * 100)
+                    : 0;
+                const lkrSharePct =
+                  bar.combinedUsdValue > 0 ? Math.max(0, 100 - usdSharePct) : 0;
+                const hasBoth = bar.revenueUsd > 0 && bar.revenueLkr > 0;
+
+                return (
                   <div
-                    style={{ height: bar.height }}
-                    className="w-full max-w-[44px] rounded-t-xl bg-gradient-to-t from-brand-deep to-brand-forest hover:from-brand-forest hover:to-brand-gold transition-all"
-                  />
-                  <span className="text-xs font-bold text-brand-dark/70">
-                    {bar.month}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Status Distribution */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
-              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200">
-                <span className="text-[11px] font-bold uppercase text-amber-800">
-                  Pending
-                </span>
-                <p className="text-xl font-black text-amber-900 mt-0.5">
-                  {statusCounts.PENDING}
-                </p>
-              </div>
-              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-                <span className="text-[11px] font-bold uppercase text-emerald-800">
-                  Confirmed
-                </span>
-                <p className="text-xl font-black text-emerald-900 mt-0.5">
-                  {statusCounts.CONFIRMED}
-                </p>
-              </div>
-              <div className="p-3 rounded-2xl bg-brand-cream border border-brand-forest/20">
-                <span className="text-[11px] font-bold uppercase text-brand-forest">
-                  Completed
-                </span>
-                <p className="text-xl font-black text-brand-deep mt-0.5">
-                  {statusCounts.COMPLETED}
-                </p>
-              </div>
-              <div className="p-3 rounded-2xl bg-gray-100 border border-gray-200">
-                <span className="text-[11px] font-bold uppercase text-gray-600">
-                  Cancelled / Other
-                </span>
-                <p className="text-xl font-black text-gray-800 mt-0.5">
-                  {statusCounts.CANCELLED}
-                </p>
-              </div>
+                    key={bar.key}
+                    title={`${bar.month} '${bar.yearShort}: ${formatCurrency(bar.revenueUsd, "USD")} + ${formatLkr(bar.revenueLkr)} (${bar.bookings} bookings)`}
+                    className="flex flex-col items-center gap-1.5 h-full"
+                  >
+                    <div className="text-center leading-tight min-h-[26px] flex flex-col justify-end">
+                      {bar.revenueUsd > 0 && (
+                        <span className="text-[10px] font-bold text-brand-forest whitespace-nowrap">
+                          {formatCurrency(bar.revenueUsd, "USD")}
+                        </span>
+                      )}
+                      {bar.revenueLkr > 0 && (
+                        <span className="text-[10px] font-bold text-amber-700 whitespace-nowrap">
+                          {formatLkr(bar.revenueLkr)}
+                        </span>
+                      )}
+                      {bar.revenueUsd === 0 && bar.revenueLkr === 0 && (
+                        <span className="text-[10px] font-bold text-brand-dark/35 whitespace-nowrap">
+                          $0
+                        </span>
+                      )}
+                    </div>
+                    <div className="w-full flex-1 flex items-end justify-center">
+                      {hasRevenue ? (
+                        <div
+                          style={{ height: barHeight }}
+                          className="w-full max-w-[40px] flex flex-col justify-end overflow-hidden rounded-t-xl transition-all"
+                        >
+                          {lkrUsdEq > 0 && (
+                            <div
+                              style={{
+                                height: `${lkrSharePct}%`,
+                                minHeight: hasBoth ? "4px" : undefined
+                              }}
+                              className="w-full bg-gradient-to-t from-amber-500 to-brand-gold"
+                            />
+                          )}
+                          {bar.revenueUsd > 0 && (
+                            <div
+                              style={{
+                                height: `${usdSharePct}%`,
+                                minHeight: hasBoth ? "4px" : undefined
+                              }}
+                              className="w-full bg-gradient-to-t from-brand-deep to-brand-forest"
+                            />
+                          )}
+                        </div>
+                      ) : (
+                        <div
+                          style={{ height: barHeight }}
+                          className="w-full max-w-[40px] rounded-t-xl bg-brand-forest/15"
+                        />
+                      )}
+                    </div>
+                    <div className="text-center leading-tight pb-1.5">
+                      <span
+                        className={`block text-xs font-bold ${
+                          bar.isCurrentMonth
+                            ? "text-brand-forest"
+                            : "text-brand-dark/70"
+                        }`}
+                      >
+                        {bar.month}
+                      </span>
+                      <span className="block text-[10px] text-brand-dark/45">
+                        &apos;{bar.yearShort}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Popular Destinations Ranking */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-brand-forest/15 shadow-card flex flex-col justify-between">
-            <div>
-              <h2 className="font-serif text-xl font-bold text-brand-dark mb-1">
-                Popular Destinations
-              </h2>
-              <p className="text-xs text-brand-dark/65 mb-5">
-                Top performing highland rides & rates
+          {/* Status Distribution */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+            <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+              <span className="text-[11px] font-bold uppercase text-amber-800">
+                Pending
+              </span>
+              <p className="text-xl font-black text-amber-900 mt-0.5">
+                {statusCounts.PENDING}
               </p>
-
-              <div className="space-y-3.5">
-                {popularDestinations.map((dest, idx) => (
-                  <div
-                    key={dest.id}
-                    className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-brand-cream/50 border border-brand-forest/10"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-7 h-7 rounded-lg bg-brand-forest text-brand-gold font-bold text-xs flex items-center justify-center shrink-0">
-                        #{idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-brand-dark truncate">
-                          {dest.name}
-                        </p>
-                        <p className="text-[11px] text-brand-dark/60">
-                          {dest.distance}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-extrabold text-brand-forest shrink-0">
-                      ${dest.finalPrice}
-                    </span>
-                  </div>
-                ))}
-              </div>
             </div>
-
-            <Link
-              href="/admin/destinations"
-              className="mt-6 w-full py-3 rounded-xl bg-brand-cream hover:bg-brand-gold/25 text-brand-forest font-bold text-xs text-center flex items-center justify-center gap-1.5 transition"
-            >
-              <span>Manage All Destinations</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <span className="text-[11px] font-bold uppercase text-emerald-800">
+                Confirmed
+              </span>
+              <p className="text-xl font-black text-emerald-900 mt-0.5">
+                {statusCounts.CONFIRMED}
+              </p>
+            </div>
+            <div className="p-3 rounded-2xl bg-brand-cream border border-brand-forest/20">
+              <span className="text-[11px] font-bold uppercase text-brand-forest">
+                Completed
+              </span>
+              <p className="text-xl font-black text-brand-deep mt-0.5">
+                {statusCounts.COMPLETED}
+              </p>
+            </div>
+            <div className="p-3 rounded-2xl bg-gray-100 border border-gray-200">
+              <span className="text-[11px] font-bold uppercase text-gray-600">
+                Cancelled / Other
+              </span>
+              <p className="text-xl font-black text-gray-800 mt-0.5">
+                {statusCounts.CANCELLED}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -412,7 +522,7 @@ export default async function AdminDashboardPage() {
                       {new Date(b.bookingDate).toLocaleDateString()} • {b.bookingTime}
                     </td>
                     <td className="py-3.5 px-3 font-extrabold text-brand-forest">
-                      {formatCurrency(b.totalPrice, b.currency)}
+                      {formatBookingAmount(b)}
                     </td>
                     <td className="py-3.5 px-3">
                       <span

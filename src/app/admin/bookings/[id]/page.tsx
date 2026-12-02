@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { BookingDetailActionsClient } from "@/components/admin/BookingDetailActionsClient";
 import { formatCurrency } from "@/lib/utils";
 import {
   ArrowLeft,
@@ -43,7 +42,7 @@ export default async function AdminBookingDetailPage({
 
   return (
     <AdminShell admin={admin}>
-      <div className="space-y-6 max-w-5xl">
+      <div className="space-y-6 w-full">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <Link
@@ -220,9 +219,6 @@ export default async function AdminBookingDetailPage({
             )}
           </div>
         </div>
-
-        {/* Admin Actions Client */}
-        <BookingDetailActionsClient booking={booking} />
       </div>
     </AdminShell>
   );

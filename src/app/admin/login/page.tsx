@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { adminLoginAction } from "@/app/actions/admin-actions";
-import { Compass, Lock, Mail, ArrowRight, ShieldCheck } from "lucide-react";
+import { Compass, Lock, Mail, ArrowRight } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@ellatuktuktaxiservice.com");
-  const [password, setPassword] = useState("Admin@Ella2026!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
             <Compass className="w-8 h-8" />
           </div>
           <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-brand-forest bg-brand-forest/10 px-3 py-1 rounded-full">
-            Role-Based Staff Portal
+            Staff Portal
           </span>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-dark mt-3">
             Ella Tuk Tuk Admin Login
@@ -61,6 +61,7 @@ export default function AdminLoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter admin email"
                 className="w-full pl-10 pr-4 py-3 rounded-xl bg-brand-cream/70 border border-brand-forest/20 text-sm text-brand-dark focus:outline-none focus:border-brand-forest"
                 required
               />
@@ -77,6 +78,7 @@ export default function AdminLoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
                 className="w-full pl-10 pr-4 py-3 rounded-xl bg-brand-cream/70 border border-brand-forest/20 text-sm text-brand-dark focus:outline-none focus:border-brand-forest"
                 required
               />
@@ -92,20 +94,6 @@ export default function AdminLoginPage() {
             <ArrowRight className="w-4 h-4 text-brand-gold" />
           </button>
         </form>
-
-        {/* Demo Credentials Helper */}
-        <div className="mt-6 pt-5 border-t border-brand-forest/10 bg-brand-cream/60 rounded-2xl p-4 text-xs space-y-1.5">
-          <div className="flex items-center gap-1.5 font-bold text-brand-forest">
-            <ShieldCheck className="w-4 h-4 text-brand-gold" />
-            <span>Seeded Admin Credentials (Pre-filled):</span>
-          </div>
-          <p className="text-brand-dark/80 font-mono text-[11px]">
-            Super Admin: admin@ellatuktuktaxiservice.com / Admin@Ella2026!
-          </p>
-          <p className="text-brand-dark/80 font-mono text-[11px]">
-            Manager: manager@ellatuktuktaxiservice.com / Manager@Ella2026!
-          </p>
-        </div>
 
         <div className="mt-6 text-center">
           <Link
