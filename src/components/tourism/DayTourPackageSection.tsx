@@ -208,7 +208,7 @@ export function DayTourPackageSection({
               <p className="font-serif text-4xl sm:text-5xl font-black text-[#E8B44C] leading-none mt-1">
                 LKR {PRICE_LKR.toLocaleString()}/-
               </p>
-              <p className="text-xs font-semibold text-white/80 mt-1.5">per day • up to 3 guests</p>
+              <p className="text-xs font-semibold text-white/80 mt-1.5">per day • up to 2 guests</p>
             </div>
             <button
               type="button"
@@ -452,12 +452,12 @@ export function DayTourPackageSection({
                     <input
                       type="number"
                       min={1}
-                      max={3}
+                      max={2}
                       value={passengers}
                       onChange={(e) =>
                         setPassengers(
                           Math.min(
-                            3,
+                            2,
                             Math.max(0, Math.floor(Number(e.target.value) || 0))
                           )
                         )

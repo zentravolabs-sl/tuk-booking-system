@@ -205,7 +205,7 @@ model TourPackage {
   startTime        String                   @default("08:00 AM")
   endTime          String                   @default("04:00 PM")
   minPassengers    Int                      @default(1)
-  maxPassengers    Int                      @default(3)
+  maxPassengers    Int                      @default(2)
   price            Float
   currency         String                   @default("USD")
   discountType     DiscountType             @default(NONE)

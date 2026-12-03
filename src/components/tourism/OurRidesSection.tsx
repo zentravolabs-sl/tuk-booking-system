@@ -515,11 +515,11 @@ export function OurRidesSection({
                     <input
                       type="number"
                       min={1}
-                      max={3}
+                      max={2}
                       value={passengers}
                       onChange={(e) =>
                         setPassengers(
-                          Math.min(3, Math.max(0, Math.floor(Number(e.target.value) || 0)))
+                          Math.min(2, Math.max(0, Math.floor(Number(e.target.value) || 0)))
                         )
                       }
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-bold text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"

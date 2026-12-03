@@ -366,9 +366,16 @@ export function TourPackageBookingModalClient({
                       <input
                         type="number"
                         min={1}
-                        max={18}
+                        max={Math.min(pkg.maxPassengers || 2, 2)}
                         value={passengers}
-                        onChange={(e) => setPassengers(Number(e.target.value))}
+                        onChange={(e) =>
+                          setPassengers(
+                            Math.min(
+                              Math.min(pkg.maxPassengers || 2, 2),
+                              Math.max(0, Math.floor(Number(e.target.value) || 0))
+                            )
+                          )
+                        }
                         className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-bold text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
                         required
                       />

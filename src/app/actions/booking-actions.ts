@@ -66,6 +66,25 @@ export async function submitBookingAction(rawValues: BookingFormValues) {
     const data = parsed.data;
     const customerEmail = data.customerEmail.trim().toLowerCase();
 
+    if (data.bookingType === "TOUR_PACKAGE" || data.bookingType === "DESTINATION_RIDE") {
+      let maxGuests = 2;
+      if (data.bookingType === "TOUR_PACKAGE" && data.tourPackageId) {
+        const pkg = await prisma.tourPackage.findUnique({
+          where: { id: data.tourPackageId },
+          select: { maxPassengers: true }
+        });
+        if (pkg) {
+          maxGuests = Math.min(pkg.maxPassengers, 2);
+        }
+      }
+      if (data.passengers > maxGuests) {
+        return {
+          success: false,
+          error: `Maximum ${maxGuests} guests allowed.`
+        };
+      }
+    }
+
     // Always calculate pricing on the server using live database values
     const pricing = await calculateServerBookingPrice({
       bookingType: data.bookingType,

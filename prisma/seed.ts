@@ -52,7 +52,7 @@ async function main() {
     },
     {
       question: "Are your prices per person or per Tuk Tuk?",
-      answer: "Most of our destination rides and day tours are priced per Tuk Tuk (up to 3 passengers), giving you exceptional value and private flexibility. Each destination card clearly displays whether the price is Per Trip or Per Person."
+      answer: "Most of our destination rides and day tours are priced per Tuk Tuk (up to 2 passengers), giving you exceptional value and private flexibility. Each destination card clearly displays whether the price is Per Trip or Per Person."
     },
     {
       question: "Can we customize our itinerary or stop for photos along the way?",
@@ -547,7 +547,7 @@ async function main() {
       startTime: "08:00 AM",
       endTime: "04:30 PM",
       minPassengers: 1,
-      maxPassengers: 3,
+      maxPassengers: 2,
       price: 55,
       currency: "USD",
       discountType: DiscountType.FIXED,
@@ -561,7 +561,7 @@ async function main() {
         { time: "03:15 PM", title: "Golden Hour Hike up Little Adam's Peak", description: "Finish your day with a gentle 30-minute walk through lush tea estates for 360° sunset views over Ella Gap." }
       ],
       inclusions: [
-        "Private Tuk Tuk Charter for Up to 3 Passengers",
+        "Private Tuk Tuk Charter for Up to 2 Passengers",
         "Experienced English-Speaking Local Driver-Guide",
         "Chilled Bottled Water & Fresh King Coconut",
         "All Fuel, Parking, and Waiting Charges",
@@ -572,7 +572,7 @@ async function main() {
         "Lunch & Personal Expenses",
         "Optional Zipline Ticket at Little Adam's Peak"
       ],
-      terms: "Free cancellation up to 12 hours before departure. Price is per Tuk Tuk (up to 3 passengers).",
+      terms: "Free cancellation up to 12 hours before departure. Price is per Tuk Tuk (up to 2 passengers).",
       popular: true,
       featured: true,
       active: true,
@@ -597,7 +597,7 @@ async function main() {
       startTime: "05:00 AM",
       endTime: "01:30 PM",
       minPassengers: 1,
-      maxPassengers: 3,
+      maxPassengers: 2,
       price: 78,
       currency: "USD",
       discountType: DiscountType.PERCENTAGE,
@@ -610,7 +610,7 @@ async function main() {
         { time: "12:15 PM", title: "Lower Diyaluma Bridge & Ravana Falls Return", description: "Admire the full 220m cascade from below and stop at Ravana Falls on your drive back up Ella Gap." }
       ],
       inclusions: [
-        "Private Sunrise Tuk Tuk Expedition (Up to 3 Passengers)",
+        "Private Sunrise Tuk Tuk Expedition (Up to 2 Passengers)",
         "Hot Morning Ceylon Tea at Lipton's Seat",
         "Local Trail Guide Support at Upper Diyaluma Pools",
         "Bottled Water & All Fuel/Estate Road Permits",
@@ -645,7 +645,7 @@ async function main() {
       startTime: "05:30 AM",
       endTime: "11:30 AM",
       minPassengers: 1,
-      maxPassengers: 3,
+      maxPassengers: 2,
       price: 38,
       currency: "USD",
       discountType: DiscountType.FIXED,

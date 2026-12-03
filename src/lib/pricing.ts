@@ -32,7 +32,7 @@ export async function calculateServerBookingPrice(
   const settings = await prisma.siteSettings.findUnique({ where: { id: "default" } });
   const currency = settings?.currency || "USD";
   const passengers = Math.max(1, Math.min(18, Number(input.passengers) || 1));
-  const tukTuksRequired = Math.ceil(passengers / 3);
+  const tukTuksRequired = Math.ceil(passengers / 2);
 
   let itemTitle = "Custom Ella Tuk Tuk Experience";
   let rawBaseUnit = 25;
@@ -89,7 +89,7 @@ export async function calculateServerBookingPrice(
     basePrice = Number((rawBaseUnit * passengers).toFixed(2));
     discountedItemTotal = Number((finalBaseUnit * passengers).toFixed(2));
   } else {
-    // Per trip covers 1 Tuk Tuk (up to 3 passengers). Additional Tuk Tuks add 85% per extra vehicle
+    // Per trip covers 1 Tuk Tuk (up to 2 passengers). Additional Tuk Tuks add 85% per extra vehicle
     basePrice = Number(rawBaseUnit.toFixed(2));
     discountedItemTotal = Number(finalBaseUnit.toFixed(2));
     if (tukTuksRequired > 1) {

@@ -87,7 +87,7 @@ export const tourPackageFormSchema = z.object({
   startTime: z.string().default("08:00 AM"),
   endTime: z.string().default("04:00 PM"),
   minPassengers: z.coerce.number().min(1).default(1),
-  maxPassengers: z.coerce.number().min(1).default(3),
+  maxPassengers: z.coerce.number().min(1).max(2, "Tour packages are limited to up to 2 guests").default(2),
   price: z.coerce.number().min(1, "Price is required"),
   currency: z.string().default("USD"),
   discountType: z.enum(["NONE", "PERCENTAGE", "FIXED"]).default("NONE"),
@@ -202,7 +202,7 @@ export const rideBookingModalSchema = z.object({
     .number()
     .int()
     .min(1, "At least 1 passenger is required")
-    .max(3, "Maximum 3 passengers")
+    .max(2, "Maximum 2 passengers")
 });
 
 export type RideBookingModalValues = z.infer<typeof rideBookingModalSchema>;

@@ -35,13 +35,13 @@ export function AdminToursClient({
   const [startTime, setStartTime] = useState("08:00 AM");
   const [endTime, setEndTime] = useState("04:00 PM");
   const [minPassengers, setMinPassengers] = useState(1);
-  const [maxPassengers, setMaxPassengers] = useState(3);
+  const [maxPassengers, setMaxPassengers] = useState(2);
   const [price, setPrice] = useState(55);
   const [discountType, setDiscountType] = useState("FIXED");
   const [discountValue, setDiscountValue] = useState(10);
   const [destinationIds, setDestinationIds] = useState<string[]>([]);
   const [inclusionsText, setInclusionsText] = useState(
-    "Private Tuk Tuk Charter (Up to 3 Guests)\nExperienced English-Speaking Driver-Guide\nHotel Pickup & Drop-off\nBottled Water & Waiting Time"
+    "Private Tuk Tuk Charter (Up to 2 Guests)\nExperienced English-Speaking Driver-Guide\nHotel Pickup & Drop-off\nBottled Water & Waiting Time"
   );
   const [exclusionsText, setExclusionsText] = useState(
     "Personal Lunch & Beverages\nOptional Factory Entry Tickets"
