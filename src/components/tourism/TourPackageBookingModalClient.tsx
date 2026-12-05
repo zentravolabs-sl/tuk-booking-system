@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { submitBookingAction } from "@/app/actions/booking-actions";
+import { PassengerStepper } from "@/components/tourism/PassengerStepper";
 import { getCustomerSessionStatusAction } from "@/app/actions/customer-auth-actions";
 import { formatCurrency } from "@/lib/utils";
 import {
   Calendar,
   Clock,
-  Users,
   Mail,
   Phone,
   User,
@@ -61,7 +61,7 @@ export function TourPackageBookingModalClient({
   );
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState(pkg.startTime || "08:00 AM");
-  const [passengers, setPassengers] = useState(2);
+  const [passengers, setPassengers] = useState(1);
   const [pickupLocation, setPickupLocation] = useState("Ella Town / Hotel Pickup");
   const [couponCode, setCouponCode] = useState("");
   const [specialRequests, setSpecialRequests] = useState("");
@@ -113,6 +113,7 @@ export function TourPackageBookingModalClient({
       }
     }
 
+    setPassengers(1);
     setBookingRef(null);
     if (loggedCustomer) {
       setCustomerName((prev) => prev || loggedCustomer.fullName || "");
@@ -361,25 +362,12 @@ export function TourPackageBookingModalClient({
                     <label className="block text-xs font-bold uppercase text-[#164B35] mb-1">
                       Passengers *
                     </label>
-                    <div className="relative">
-                      <Users className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="number"
-                        min={1}
-                        max={Math.min(pkg.maxPassengers || 2, 2)}
-                        value={passengers}
-                        onChange={(e) =>
-                          setPassengers(
-                            Math.min(
-                              Math.min(pkg.maxPassengers || 2, 2),
-                              Math.max(0, Math.floor(Number(e.target.value) || 0))
-                            )
-                          )
-                        }
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-bold text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
-                        required
-                      />
-                    </div>
+                    <PassengerStepper
+                      value={passengers}
+                      onChange={setPassengers}
+                      min={1}
+                      max={Math.min(pkg.maxPassengers || 2, 2)}
+                    />
                   </div>
 
                   <div>

@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ContactFormClient } from "@/components/tourism/ContactFormClient";
 import { Phone, Mail, MapPin, MessageCircle, Clock } from "lucide-react";
+import { formatWhatsAppNumber } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export default async function ContactPage() {
   const settings = await prisma.siteSettings.findUnique({ where: { id: "default" } });
   const phone = settings?.phone || "0785089432";
-  const whatsapp = (settings?.whatsapp || "+94785089432").replace(/[^0-9]/g, "");
+  const whatsapp = formatWhatsAppNumber(settings?.whatsapp || "+94785089432");
   const email = settings?.email || "Kavithsasalanka@gmail.com";
   const address =
     settings?.address || "Divakara Sewana, Nadaduhinna, Hela Halpe";

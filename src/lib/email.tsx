@@ -16,6 +16,7 @@ import {
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
 import { getBookingRevenue } from "@/lib/booking-revenue";
+import { formatWhatsAppNumber } from "@/lib/utils";
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -156,7 +157,7 @@ export function BookingNotificationEmail({
                 <strong>Passengers:</strong> {payload.passengers} Guest(s)
               </Text>
               <Text style={{ margin: "6px 0", fontSize: "14px", color: "#202820" }}>
-                <strong>Contact:</strong> <Link href={`https://wa.me/${payload.customerPhone.replace(/[^0-9]/g, "")}`} style={{ color: "#164B35", fontWeight: 700 }}>{payload.customerPhone}</Link> ({payload.customerCountry})
+                <strong>Contact:</strong> <Link href={`https://wa.me/${formatWhatsAppNumber(payload.customerPhone)}`} style={{ color: "#164B35", fontWeight: 700 }}>{payload.customerPhone}</Link> ({payload.customerCountry})
               </Text>
               {payload.specialRequests && (
                 <Text style={{ margin: "6px 0", fontSize: "14px", color: "#202820" }}>
@@ -349,7 +350,7 @@ export async function sendContactInquiryEmail(inquiry: {
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e5dec9;border-radius:12px;">
           <h2 style="color:#164B35;margin-top:0;">New Contact Message from ${esc(inquiry.name)}</h2>
           <p><strong>Email:</strong> ${esc(inquiry.email)}</p>
-          <p><strong>Phone / WhatsApp:</strong> ${inquiry.phone ? `<a href="https://wa.me/${inquiry.phone.replace(/[^0-9]/g, "")}" style="color:#164B35;font-weight:700;">${esc(inquiry.phone)}</a>` : "Not provided"}</p>
+          <p><strong>Phone / WhatsApp:</strong> ${inquiry.phone ? `<a href="https://wa.me/${formatWhatsAppNumber(inquiry.phone)}" style="color:#164B35;font-weight:700;">${esc(inquiry.phone)}</a>` : "Not provided"}</p>
           <p><strong>Subject:</strong> ${esc(inquiry.subject)}</p>
           <hr style="border-color:#e5dec9;" />
           <p style="white-space:pre-line;">${esc(inquiry.message)}</p>
@@ -416,7 +417,7 @@ export async function sendRideBookingAdminEmail(booking: {
             ? formatLkrAmount(Number(booking.priceLkr))
             : "Standard Ride Rate";
 
-    const cleanWhatsapp = booking.whatsappNumber.replace(/[^0-9]/g, "");
+    const cleanWhatsapp = formatWhatsAppNumber(booking.whatsappNumber);
 
     // 1. Send Admin Email to ADMIN_NOTIFICATION_EMAIL in .env
     let adminSent = false;
@@ -562,14 +563,14 @@ export async function sendRideBookingAdminEmail(booking: {
                     <strong>Number of Passengers:</strong> ${booking.passengers} Guest(s)
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
-                    <strong>WhatsApp Contact:</strong> <a href="https://wa.me/${booking.whatsappNumber.replace(/[^0-9]/g, "")}" style="color:#164B35;font-weight:700;">${booking.whatsappNumber}</a>
+                    <strong>WhatsApp Contact:</strong> <a href="https://wa.me/${cleanWhatsapp}" style="color:#164B35;font-weight:700;">${booking.whatsappNumber}</a>
                   </p>
                 </div>
 
 
                 <hr style="border:none;border-top:1px solid #E5DEC9;margin:24px 0;" />
                 <p style="color:#5c6b5c;font-size:13px;line-height:20px;margin:0;">
-                  Need to update your pickup time or have questions? Reply directly to this email or message us on WhatsApp at <a href="https://wa.me/94785089432" style="color:#164B35;font-weight:700;">+94 78 508 9432</a>.
+                  Need to update your pickup time or have questions? Message us on WhatsApp at <a href="https://wa.me/94785089432" style="color:#164B35;font-weight:700;">+94 78 508 9432</a>.
                 </p>
               </div>
 

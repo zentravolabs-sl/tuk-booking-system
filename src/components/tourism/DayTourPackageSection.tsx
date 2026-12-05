@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { submitRideModalBookingAction } from "@/app/actions/booking-actions";
+import { PassengerStepper } from "@/components/tourism/PassengerStepper";
 import { getCustomerSessionStatusAction } from "@/app/actions/customer-auth-actions";
 import type { BookingCustomerPrefill } from "@/components/tourism/OurRidesSection";
 import {
@@ -12,7 +13,6 @@ import {
   Check,
   Flame,
   Calendar,
-  Users,
   Mail,
   Phone,
   User,
@@ -64,7 +64,7 @@ export function DayTourPackageSection({
   );
   const [pickupDate, setPickupDate] = useState("");
   const [pickupTime, setPickupTime] = useState("08:30");
-  const [passengers, setPassengers] = useState(2);
+  const [passengers, setPassengers] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [bookingRef, setBookingRef] = useState<string | null>(null);
 
@@ -110,6 +110,7 @@ export function DayTourPackageSection({
       }
       applyCustomer(session.customer);
     }
+    setPassengers(1);
     setBookingRef(null);
     setOpen(true);
   };
@@ -447,25 +448,12 @@ export function DayTourPackageSection({
                   <label className="block text-xs font-bold uppercase text-[#164B35] mb-1">
                     Number of Passengers *
                   </label>
-                  <div className="relative">
-                    <Users className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="number"
-                      min={1}
-                      max={2}
-                      value={passengers}
-                      onChange={(e) =>
-                        setPassengers(
-                          Math.min(
-                            2,
-                            Math.max(0, Math.floor(Number(e.target.value) || 0))
-                          )
-                        )
-                      }
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-bold text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
-                      required
-                    />
-                  </div>
+                  <PassengerStepper
+                    value={passengers}
+                    onChange={setPassengers}
+                    min={1}
+                    max={2}
+                  />
                 </div>
 
                 <div className="bg-[#FFF8ED] rounded-2xl p-3.5 border border-[#E8B44C]/60 flex items-center justify-between">

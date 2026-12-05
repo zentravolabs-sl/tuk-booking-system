@@ -6,6 +6,7 @@ import {
   Mail,
   MapPin
 } from "lucide-react";
+import { formatWhatsAppNumber } from "@/lib/utils";
 
 export function Footer({
   settings
@@ -22,7 +23,7 @@ export function Footer({
   } | null;
 }) {
   const phone = settings?.phone || "0785089432";
-  const whatsapp = (settings?.whatsapp || "+94785089432").replace(/[^0-9]/g, "");
+  const whatsapp = formatWhatsAppNumber(settings?.whatsapp || "+94785089432");
   const email = settings?.email || "kavithsasalanka@gmail.com";
   const address = settings?.address || "Divakara Sewana, Nadaduhinna, Hela Halpe";
 

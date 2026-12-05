@@ -56,3 +56,28 @@ export function sanitizeText(input: string | undefined | null): string {
     .trim();
 }
 
+/**
+ * Normalize a phone number into digits suitable for https://wa.me/<digits>.
+ * Converts local Sri Lankan numbers (e.g. "0771234567" -> "94771234567",
+ * "+94 077 123 4567" -> "94771234567", "771234567" -> "94771234567")
+ * and international "00" prefixes (e.g. "0094771234567" -> "94771234567").
+ */
+export function formatWhatsAppNumber(phone: string | undefined | null): string {
+  if (!phone) return "";
+  let digits = phone.replace(/[^0-9]/g, "");
+  if (!digits) return "";
+
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+  if (digits.startsWith("940")) {
+    digits = "94" + digits.slice(3);
+  } else if (digits.startsWith("0")) {
+    digits = "94" + digits.slice(1);
+  } else if (digits.length === 9 && digits.startsWith("7")) {
+    digits = "94" + digits;
+  }
+
+  return digits;
+}
+
