@@ -11,7 +11,7 @@ export default function Loading() {
         Loading Ella Highland Experiences...
       </p>
       <p className="text-xs text-brand-dark/60 mt-1">
-        Ella Tuk Tuk Taxi Service • Sri Lanka
+        Ella Hill Tours with Kavith • Sri Lanka
       </p>
     </div>
   );

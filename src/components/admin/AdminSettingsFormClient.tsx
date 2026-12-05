@@ -15,7 +15,7 @@ export function AdminSettingsFormClient({
 }) {
   const router = useRouter();
   const [businessName, setBusinessName] = useState(
-    settings?.businessName || "Kavith Tuk Tuk Service"
+    settings?.businessName || "Ella Hill Tours with Kavith"
   );
   const [tagline, setTagline] = useState(
     settings?.tagline || "Explore Ella. Experience More."

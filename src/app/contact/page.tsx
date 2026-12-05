@@ -10,9 +10,9 @@ import { formatWhatsAppNumber } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Contact Ella Tuk Tuk Taxi Service | 24/7 WhatsApp & Ella Railway Desk",
+  title: "Contact Ella Hill Tours with Kavith | 24/7 WhatsApp & Ella Railway Desk",
   description:
-    "Get in touch with Ella Tuk Tuk Taxi Service in Ella, Sri Lanka. 24/7 WhatsApp support, phone bookings, and custom highland tour inquiries."
+    "Get in touch with Ella Hill Tours with Kavith in Ella, Sri Lanka. 24/7 WhatsApp support, phone bookings, and custom highland tour inquiries."
 };
 
 export default async function ContactPage() {
