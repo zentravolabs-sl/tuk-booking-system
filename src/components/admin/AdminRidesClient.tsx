@@ -10,6 +10,8 @@ import {
 } from "@/app/actions/admin-actions";
 import { slugify } from "@/lib/utils";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
+import { AdminPagination } from "@/components/admin/AdminPagination";
+import type { PaginationMeta } from "@/lib/pagination";
 import {
   Plus,
   Edit3,
@@ -33,6 +35,7 @@ const PRESET_TAGS = [
 
 export function AdminRidesClient({
   rides,
+  pagination,
   exchangeRateLkr = 305
 }: {
   rides: Array<{
@@ -49,6 +52,7 @@ export function AdminRidesClient({
     sortOrder: number;
     active: boolean;
   }>;
+  pagination: PaginationMeta;
   exchangeRateLkr?: number;
 }) {
   const router = useRouter();
@@ -83,7 +87,7 @@ export function AdminRidesClient({
     setTag("Most Popular");
     setDistance("3.5 km from Ella Town");
     setTravelTime("15 mins");
-    setSortOrder(rides.length + 1);
+    setSortOrder(pagination.totalCount + 1);
     setActive(true);
     setShowForm(true);
   };
@@ -534,6 +538,12 @@ export function AdminRidesClient({
             </tbody>
           </table>
         )}
+
+        <AdminPagination
+          pagination={pagination}
+          singularLabel="ride"
+          pluralLabel="rides"
+        />
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { submitRideModalBookingAction } from "@/app/actions/booking-actions";
 import { PassengerStepper } from "@/components/tourism/PassengerStepper";
+import { CountryPhoneInput } from "@/components/tourism/CountryPhoneInput";
+import { BookingModalShell } from "@/components/tourism/BookingModalShell";
 import { getCustomerSessionStatusAction } from "@/app/actions/customer-auth-actions";
 import type { BookingCustomerPrefill } from "@/components/tourism/OurRidesSection";
 import {
@@ -14,12 +16,9 @@ import {
   Flame,
   Calendar,
   Mail,
-  Phone,
   User,
-  X,
   CheckCircle2,
-  ArrowRight,
-  Sparkles
+  ArrowRight
 } from "lucide-react";
 
 const PACKAGE_NAME = "Ella Full-Day Tuk Tuk Tour";
@@ -254,31 +253,14 @@ export function DayTourPackageSection({
         </div>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="relative bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#164B35]/15 my-8">
-            <div className="bg-[#0B3024] text-white px-6 py-5 flex items-center justify-between">
-              <div>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#E8B44C]">
-                  <Sparkles className="w-3 h-3" />
-                  INSTANT TUK TUK RESERVATION
-                </span>
-                <h3 className="font-serif text-xl sm:text-2xl font-bold text-white mt-0.5">
-                  Request Day Tour
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                aria-label="Close modal"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {bookingRef ? (
-              <div className="p-6 sm:p-8 text-center space-y-4">
+      <BookingModalShell
+        open={open}
+        onClose={closeModal}
+        eyebrow="INSTANT TUK TUK RESERVATION"
+        title="Request Day Tour"
+      >
+        {bookingRef ? (
+          <div className="p-5 sm:p-8 text-center space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
                 <div className="w-14 h-14 rounded-full bg-emerald-100 text-[#164B35] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
@@ -326,7 +308,8 @@ export function DayTourPackageSection({
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                <div className="p-4 sm:p-6 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
                 <div>
                   <label className="block text-xs font-bold uppercase text-[#164B35] mb-1">
                     Select {MAX_PLACES} Places * ({selected.length}/{MAX_PLACES}
@@ -376,34 +359,29 @@ export function DayTourPackageSection({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-bold uppercase text-[#164B35] mb-1">
                       WhatsApp Number *
                     </label>
-                    <div className="relative">
-                      <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="tel"
-                        value={whatsappNumber}
-                        onChange={(e) => setWhatsappNumber(e.target.value)}
-                        placeholder="+94 77 123 4567"
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
-                        required
-                      />
-                    </div>
+                    <CountryPhoneInput
+                      value={whatsappNumber}
+                      onChange={setWhatsappNumber}
+                      placeholder="77 123 4567"
+                      required
+                    />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-bold uppercase text-[#164B35] mb-1">
                       Email *
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="email"
                         value={customerEmail}
                         onChange={(e) => setCustomerEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
+                        className="w-full min-w-0 pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
                         required
                       />
                     </div>
@@ -411,33 +389,33 @@ export function DayTourPackageSection({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-bold uppercase text-[#164B35] mb-1">
                       Pick-up Date *
                     </label>
                     <div className="relative">
-                      <Calendar className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Calendar className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="date"
                         min={new Date().toISOString().split("T")[0]}
                         value={pickupDate}
                         onChange={(e) => setPickupDate(e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
+                        className="w-full min-w-0 max-w-full h-[42px] appearance-none box-border pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
                         required
                       />
                     </div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-bold uppercase text-[#164B35] mb-1">
                       Pick-up Time *
                     </label>
                     <div className="relative">
-                      <Clock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Clock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="time"
                         value={pickupTime}
                         onChange={(e) => setPickupTime(e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
+                        className="w-full min-w-0 max-w-full h-[42px] appearance-none box-border pl-10 pr-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-[#202820] focus:outline-none focus:border-[#164B35] focus:bg-white"
                         required
                       />
                     </div>
@@ -470,7 +448,9 @@ export function DayTourPackageSection({
                   </span>
                 </div>
 
-                <div className="pt-2 flex items-center gap-3">
+                </div>
+
+                <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 bg-white border-t border-gray-100 flex items-center gap-3">
                   <button
                     type="button"
                     onClick={closeModal}
@@ -491,9 +471,7 @@ export function DayTourPackageSection({
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
+      </BookingModalShell>
     </section>
   );
 }

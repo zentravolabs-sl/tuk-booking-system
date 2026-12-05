@@ -4,14 +4,28 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateReviewAction } from "@/app/actions/admin-actions";
+import { AdminPagination } from "@/components/admin/AdminPagination";
+import type { PaginationMeta } from "@/lib/pagination";
 import { Star, CheckCircle2, XCircle, Sparkles } from "lucide-react";
 
-export function AdminReviewsClient({ reviews }: { reviews: Array<any> }) {
+export function AdminReviewsClient({
+  reviews,
+  pagination
+}: {
+  reviews: Array<any>;
+  pagination: PaginationMeta;
+}) {
   const router = useRouter();
 
   return (
-    <div className="grid grid-cols-1 gap-4">
-      {reviews.map((r) => (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4">
+        {reviews.length === 0 && (
+          <div className="bg-white rounded-3xl p-8 border border-brand-forest/15 shadow-card text-center text-xs sm:text-sm text-brand-dark/60">
+            No customer reviews found.
+          </div>
+        )}
+        {reviews.map((r) => (
         <div
           key={r.id}
           className="bg-white rounded-3xl p-6 border border-brand-forest/15 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
@@ -100,6 +114,15 @@ export function AdminReviewsClient({ reviews }: { reviews: Array<any> }) {
           </div>
         </div>
       ))}
+      </div>
+
+      <div className="bg-white rounded-3xl px-6 pb-5 pt-1 border border-brand-forest/15 shadow-card">
+        <AdminPagination
+          pagination={pagination}
+          singularLabel="review"
+          pluralLabel="reviews"
+        />
+      </div>
     </div>
   );
 }
