@@ -85,7 +85,7 @@ export function HeroCarousel() {
             aria-label="Explore Ella Day Tour special offer for LKR 15,000"
             className="group mt-6 inline-flex flex-wrap items-center gap-2.5 sm:gap-3 rounded-2xl sm:rounded-full bg-[#0B3024]/75 hover:bg-[#0B3024]/90 backdrop-blur-md border border-[#E8B44C]/40 hover:border-[#E8B44C] px-3.5 py-2 shadow-lg transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8B44C]"
           >
-            <span className="inline-flex items-center gap-1 rounded-full bg-red-500/90 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
               <Flame className="w-2.5 h-2.5" /> Special Offer
             </span>
 

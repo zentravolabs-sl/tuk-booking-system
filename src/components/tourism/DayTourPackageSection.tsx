@@ -190,7 +190,7 @@ export function DayTourPackageSection({
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#164B35]/85 via-[#164B35]/75 to-[#0B3024]/95" />
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500 text-white text-[11px] font-extrabold px-3 py-1 shadow">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-700 text-white text-[11px] font-extrabold px-3 py-1 shadow">
               <Flame className="w-3 h-3" /> Special Offer
             </span>
             <h3 className="font-serif text-3xl sm:text-4xl font-bold text-white mt-5 leading-tight">

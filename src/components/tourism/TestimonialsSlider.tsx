@@ -87,7 +87,7 @@ export function TestimonialsSlider({ reviews }: { reviews: TestimonialItem[] }) 
                       {rev.customerName.charAt(0)}
                     </div>
                     <div>
-                      <h4 className="font-bold text-sm text-[#202820]">{rev.customerName}</h4>
+                      <h3 className="font-bold text-sm text-[#202820]">{rev.customerName}</h3>
                       <div className="flex items-center gap-0.5 mt-0.5">
                         {Array.from({ length: rev.rating }).map((_, idx) => (
                           <Star key={idx} className="w-3.5 h-3.5 fill-[#E8B44C] text-[#E8B44C]" />
@@ -99,7 +99,7 @@ export function TestimonialsSlider({ reviews }: { reviews: TestimonialItem[] }) 
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
+                <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
                   <span>{rev.country}</span>
                   <span>{rev.tourTitle}</span>
                 </div>
@@ -110,17 +110,21 @@ export function TestimonialsSlider({ reviews }: { reviews: TestimonialItem[] }) 
       </div>
 
       {showControls && (
-        <div className="flex justify-center gap-2 mt-6">
+        <div className="flex flex-wrap justify-center gap-1 mt-5">
           {Array.from({ length: maxIndex + 1 }).map((_, i) => (
             <button
               key={i}
               type="button"
               aria-label={`Go to slide ${i + 1}`}
               onClick={() => setIndex(i)}
-              className={`h-2 rounded-full transition-all ${
-                i === current ? "w-6 bg-[#164B35]" : "w-2 bg-gray-300"
-              }`}
-            />
+              className="inline-flex items-center justify-center min-w-[28px] h-7 px-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164B35]"
+            >
+              <span
+                className={`block h-2 rounded-full transition-all ${
+                  i === current ? "w-6 bg-[#164B35]" : "w-2 bg-gray-300"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

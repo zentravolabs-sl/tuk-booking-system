@@ -76,6 +76,7 @@ export default async function HomePage() {
     <div className="min-h-screen flex flex-col bg-[#FFF8ED]">
       <Navbar phone={settings?.phone} initialCustomer={customerPrefill} />
 
+      <main className="flex-1">
       {/* 1. CINEMATIC HERO SECTION (Matching Uploaded Design) */}
       <HeroCarousel />
 
@@ -114,9 +115,9 @@ export default async function HomePage() {
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-[#202820]">
+                  <h2 className="text-xs sm:text-sm font-bold text-[#202820]">
                     {item.title}
-                  </h3>
+                  </h2>
                   <p className="text-[11px] text-gray-500">{item.desc}</p>
                 </div>
               </div>
@@ -207,7 +208,7 @@ export default async function HomePage() {
 
             <div className="md:justify-self-end w-full max-w-sm">
               <div className="relative rounded-3xl bg-white/10 backdrop-blur border border-white/20 p-6 text-center">
-                <span className="absolute -top-3 right-5 rounded-full bg-red-500 text-white text-[11px] font-extrabold px-3 py-1 shadow-lg">
+                <span className="absolute -top-3 right-5 rounded-full bg-red-700 text-white text-[11px] font-extrabold px-3 py-1 shadow-lg">
                   SAVE Rs 500
                 </span>
                 <p className="text-xs uppercase tracking-widest text-white/70">Special price</p>
@@ -331,6 +332,7 @@ export default async function HomePage() {
         </div>
       </section>
       )}
+      </main>
 
       <Footer settings={settings} />
     </div>
