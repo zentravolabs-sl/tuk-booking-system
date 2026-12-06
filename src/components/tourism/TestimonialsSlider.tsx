@@ -77,8 +77,7 @@ export function TestimonialsSlider({ reviews }: { reviews: TestimonialItem[] }) 
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="shrink-0 px-3"
-              style={{ width: `${100 / perView}%` }}
+              className="shrink-0 px-3 testimonial-slide"
             >
               <div className="h-full bg-white rounded-3xl p-6 border border-gray-100 shadow-card flex flex-col justify-between">
                 <div>

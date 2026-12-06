@@ -47,3 +47,23 @@
   }
 }
 
+.testimonial-slide {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .testimonial-slide {
+    width: 50%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .testimonial-slide {
+    width: 33.333333%;
+  }
+}
+
+.revenue-bar-segment-min {
+  min-height: 4px;
+}
+

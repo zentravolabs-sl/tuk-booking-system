@@ -388,20 +388,18 @@ export default async function AdminDashboardPage() {
                         >
                           {lkrUsdEq > 0 && (
                             <div
-                              style={{
-                                height: `${lkrSharePct}%`,
-                                minHeight: hasBoth ? "4px" : undefined
-                              }}
-                              className="w-full bg-gradient-to-t from-amber-500 to-brand-gold"
+                              style={{ height: `${lkrSharePct}%` }}
+                              className={`w-full bg-gradient-to-t from-amber-500 to-brand-gold ${
+                                hasBoth ? "revenue-bar-segment-min" : ""
+                              }`}
                             />
                           )}
                           {bar.revenueUsd > 0 && (
                             <div
-                              style={{
-                                height: `${usdSharePct}%`,
-                                minHeight: hasBoth ? "4px" : undefined
-                              }}
-                              className="w-full bg-gradient-to-t from-brand-deep to-brand-forest"
+                              style={{ height: `${usdSharePct}%` }}
+                              className={`w-full bg-gradient-to-t from-brand-deep to-brand-forest ${
+                                hasBoth ? "revenue-bar-segment-min" : ""
+                              }`}
                             />
                           )}
                         </div>

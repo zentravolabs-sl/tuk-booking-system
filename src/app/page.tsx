@@ -1,4 +1,3 @@
-import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { cleanCountry } from "@/lib/review-country";
@@ -22,9 +21,7 @@ import {
   Users,
   MapPin,
   Star,
-  Calendar,
-  ChevronLeft,
-  ChevronRight
+  Calendar
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -175,7 +172,7 @@ export default async function HomePage() {
       <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="relative overflow-hidden rounded-[2rem] bg-[#0B3024] text-white shadow-premium">
           <img
-            src="/images/ella-hero-nine-arch.jpg"
+            src="https://res.cloudinary.com/zdikto7r/image/upload/v1796563389/ella-hero-nine-arch_todzc0.webp"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover"

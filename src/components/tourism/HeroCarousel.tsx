@@ -5,7 +5,7 @@ import { ArrowRight, Flame } from "lucide-react";
 
 const HERO_SLIDES = [
   {
-    image: "/images/ella-hero-nine-arch.jpg",
+    image: "https://res.cloudinary.com/zdikto7r/image/upload/v1796563389/ella-hero-nine-arch_todzc0.webp",
     subtitle: "EXPLORE SRI LANKA",
     titleBefore: "Discover the Beauty of",
     titleHighlight: "Ella",
