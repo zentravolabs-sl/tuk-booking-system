@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { MapPin, X, Maximize2 } from "lucide-react";
 
 export function GalleryClient({
@@ -67,11 +68,12 @@ export function GalleryClient({
             className="group cursor-pointer bg-white rounded-3xl overflow-hidden border border-brand-forest/10 shadow-card hover:shadow-premium transition-all"
           >
             <div className="relative h-64 overflow-hidden bg-brand-deep">
-              <img
+              <Image
                 src={img.url}
                 alt={img.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/85 via-transparent to-transparent" />
               <div className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
@@ -110,11 +112,13 @@ export function GalleryClient({
             onClick={(e) => e.stopPropagation()}
             className="bg-brand-deep text-white rounded-3xl overflow-hidden max-w-4xl w-full border border-white/15 shadow-2xl"
           >
-            <div className="relative max-h-[70vh] overflow-hidden bg-black">
-              <img
+            <div className="relative h-[70vh] overflow-hidden bg-black">
+              <Image
                 src={lightboxImage.url}
                 alt={lightboxImage.title}
-                className="w-full h-full max-h-[70vh] object-contain mx-auto"
+                fill
+                sizes="(max-width: 896px) 100vw, 896px"
+                className="object-contain"
               />
               <button
                 type="button"

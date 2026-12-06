@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { MapPin, X, Maximize2, ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface GalleryRide {
@@ -135,11 +136,12 @@ export function RideMasonryGallery({ rides }: { rides: GalleryRide[] }) {
             onClick={() => setOpenIdx(0)}
             className="group relative block w-full overflow-hidden rounded-3xl bg-brand-deep h-64 sm:h-96 lg:h-[30rem] mb-4 sm:mb-5 shadow-card text-left"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={featured.src}
               alt={featured.name}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+              fill
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             />
             <Overlay name={featured.name} cat={featured.cats[0]} big />
             <span className="absolute top-3 left-1/2 -translate-x-1/2 sm:hidden" />
@@ -155,12 +157,12 @@ export function RideMasonryGallery({ rides }: { rides: GalleryRide[] }) {
                   ASPECTS[i % ASPECTS.length]
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={it.src}
                   alt={it.name}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+                  fill
+                  sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                 />
                 <Overlay name={it.name} cat={it.cats[0]} />
               </button>
@@ -211,12 +213,15 @@ export function RideMasonryGallery({ rides }: { rides: GalleryRide[] }) {
             </>
           )}
           <figure onClick={(e) => e.stopPropagation()} className="max-w-5xl w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={current.src}
-              alt={current.name}
-              className="w-full max-h-[75vh] object-contain rounded-2xl"
-            />
+            <div className="relative w-full h-[75vh]">
+              <Image
+                src={current.src}
+                alt={current.name}
+                fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-contain rounded-2xl"
+              />
+            </div>
             <figcaption className="text-white mt-4 text-center">
               <h3 className="font-serif text-xl sm:text-2xl font-bold">{current.name}</h3>
               <p className="flex items-center justify-center gap-1 text-sm text-brand-cream/80 mt-1">

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/layout/Navbar";
@@ -53,13 +54,15 @@ export default async function AboutPage() {
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="relative rounded-3xl overflow-hidden shadow-premium border border-brand-forest/15 h-[420px]">
-            <img
+            <Image
               src={
                 (settings?.aboutImage && !settings.aboutImage.includes("photo-1546708973-b339540b5162") ? settings.aboutImage : null) ||
                 "https://res.cloudinary.com/zdikto7r/image/upload/v1796121987/kavith_tuktuk/yadkjxkhyg7ewn164j1n.webp"
               }
               alt="Ella Highland Tea Valleys"
-              className="w-full h-full object-cover"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
             />
             <div className="absolute bottom-5 left-5 right-5 bg-brand-deep/90 backdrop-blur-md text-white p-5 rounded-2xl border border-brand-gold/30">
               <p className="font-serif text-lg font-bold text-brand-gold">

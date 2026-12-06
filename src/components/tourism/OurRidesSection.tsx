@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { submitRideModalBookingAction } from "@/app/actions/booking-actions";
@@ -232,11 +233,12 @@ export function OurRidesSection({
             <div>
               {/* Card Image + Tag Badge */}
               <div className="relative h-56 w-full overflow-hidden bg-[#0B3024]">
-                <img
+                <Image
                   src={getRidePhotoByName(ride)}
                   alt={ride.name}
-                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 

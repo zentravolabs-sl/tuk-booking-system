@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { submitRideModalBookingAction } from "@/app/actions/booking-actions";
@@ -182,11 +183,13 @@ export function DayTourPackageSection({
       <div className="grid md:grid-cols-5 overflow-hidden rounded-[2rem] border border-[#164B35]/20 shadow-premium">
         {/* Left: forest green photo-backed price panel */}
         <div className="relative md:col-span-2 bg-[#164B35] text-white p-8 sm:p-10 flex flex-col justify-between overflow-hidden border-b md:border-b-0 md:border-r border-[#E8B44C]/30">
-          <img
+          <Image
             src="/images/packages/ella-iconic-highlights-safari.jpg"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover opacity-35"
+            fill
+            sizes="(max-width: 768px) 100vw, 40vw"
+            className="object-cover opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#164B35]/85 via-[#164B35]/75 to-[#0B3024]/95" />
           <div className="relative z-10">

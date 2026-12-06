@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -641,9 +642,12 @@ export function AdminDestinationsClient({
               <tr key={d.id} className="hover:bg-brand-cream/40">
                 <td className="py-3.5 px-3">
                   <div className="flex items-center gap-3">
-                    <img
+                    <Image
                       src={d.coverImage}
                       alt={d.name}
+                      width={48}
+                      height={48}
+                      unoptimized
                       className="w-12 h-12 rounded-xl object-cover shrink-0"
                     />
                     <div>

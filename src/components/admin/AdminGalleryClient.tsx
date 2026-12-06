@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -152,10 +153,13 @@ export function AdminGalleryClient({
             className="bg-white rounded-3xl overflow-hidden border border-brand-forest/15 shadow-card flex flex-col justify-between"
           >
             <div className="relative h-52 bg-brand-deep">
-              <img
+              <Image
                 src={img.url}
                 alt={img.title}
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                unoptimized
+                className="object-cover"
               />
               <span className="absolute top-3 left-3 bg-brand-gold text-brand-deep text-[10px] font-extrabold px-2.5 py-1 rounded-full">
                 {img.category?.name}

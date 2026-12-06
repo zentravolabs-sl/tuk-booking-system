@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { cleanCountry } from "@/lib/review-country";
 import { getCurrentCustomer } from "@/lib/customer-auth";
@@ -171,11 +172,13 @@ export default async function HomePage() {
       {/* BIKE RENTAL SECTION */}
       <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="relative overflow-hidden rounded-[2rem] bg-[#0B3024] text-white shadow-premium">
-          <img
+          <Image
             src="https://res.cloudinary.com/zdikto7r/image/upload/v1796563389/ella-hero-nine-arch_todzc0.webp"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover"
+            fill
+            sizes="100vw"
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B3024] via-[#0B3024]/85 to-[#164B35]/40" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B3024]/70 via-transparent to-transparent" />
@@ -305,11 +308,12 @@ export default async function HomePage() {
               className="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-card hover:shadow-premium transition-all flex flex-col"
             >
               <div className="relative h-48 overflow-hidden bg-[#0B3024]">
-                <img
+                <Image
                   src={post.image}
                   alt={post.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <span className="absolute bottom-3 left-3.5 bg-white/95 text-[#164B35] text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
                   {post.tag}

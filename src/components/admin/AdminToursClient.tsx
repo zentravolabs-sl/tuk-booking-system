@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -439,9 +440,12 @@ export function AdminToursClient({
             className="bg-white rounded-3xl p-6 border border-brand-forest/15 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
           >
             <div className="flex items-center gap-4">
-              <img
+              <Image
                 src={pkg.coverImage}
                 alt={pkg.name}
+                width={96}
+                height={96}
+                unoptimized
                 className="w-24 h-24 rounded-2xl object-cover shrink-0"
               />
               <div>

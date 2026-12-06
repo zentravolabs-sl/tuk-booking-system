@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Image from "next/image";
 import { toast } from "sonner";
 import { Upload, Image as ImageIcon, Loader2 } from "lucide-react";
 
@@ -92,7 +93,14 @@ export function ImageUploadField({
       {value && (
         <div className="flex items-center gap-2.5 pt-1">
           <div className="w-14 h-14 rounded-xl overflow-hidden border border-brand-forest/20 bg-brand-deep shrink-0">
-            <img src={value} alt="Preview" className="w-full h-full object-cover" />
+            <Image
+              src={value}
+              alt="Preview"
+              width={56}
+              height={56}
+              unoptimized
+              className="w-full h-full object-cover"
+            />
           </div>
           <span className="text-[11px] text-brand-dark/65 truncate flex items-center gap-1">
             <ImageIcon className="w-3.5 h-3.5 text-brand-forest shrink-0" />
