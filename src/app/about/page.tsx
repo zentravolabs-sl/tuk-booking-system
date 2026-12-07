@@ -1,5 +1,3 @@
-import React from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
@@ -9,10 +7,7 @@ import { ReviewCard } from "@/components/tourism/InteractiveWidgets";
 import {
   HeartHandshake,
   ShieldCheck,
-  Award,
-  Users,
-  ArrowRight,
-  Sparkles
+  Award, Sparkles
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";

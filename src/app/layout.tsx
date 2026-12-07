@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "Discover breathtaking views, hidden waterfalls and unforgettable adventures with Ella Hill Tours with Kavith, Ella, Sri Lanka.";
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.ellatukbykavith.com "),
     title: {
       default: title,
       template: "%s | Ella Hill Tours with Kavith"
@@ -67,7 +67,7 @@ export default function RootLayout({
     name: "Ella Hill Tours with Kavith",
     description:
       "Authentic local Tuk Tuk tours, Nine Arch Bridge excursions, waterfall adventures, and private transfers in Ella, Sri Lanka.",
-    url: process.env.NEXT_PUBLIC_APP_URL || "https://ellatuktuktaxiservice.com",
+    url: process.env.NEXT_PUBLIC_APP_URL || "https://www.ellatukbykavith.com ",
     telephone: "0785089432",
     email: "kavithsasalanka@gmail.com",
     priceRange: "$$",
