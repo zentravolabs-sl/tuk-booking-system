@@ -20,25 +20,25 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await prisma.siteSettings.findUnique({ where: { id: "default" } }).catch(() => null);
   const title =
     settings?.seoTitle ||
-    "Ella Hill Tours with Kavith | #1 Local Tours & Tuk Tuk Booking in Ella, Sri Lanka";
+    "Ella Tuk Tuk Tours & Bookings | Ella Tuk By Kavith";
   const description =
     settings?.seoDescription ||
-    "Discover breathtaking views, hidden waterfalls and unforgettable adventures with Ella Hill Tours with Kavith, Ella, Sri Lanka.";
+    "Discover breathtaking views, hidden waterfalls and unforgettable adventures with Ella Tuk By Kavith, Ella, Sri Lanka.";
 
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.ellatukbykavith.com "),
     title: {
       default: title,
-      template: "%s | Ella Hill Tours with Kavith"
+      template: "%s | Ella Tuk By Kavith"
     },
     description,
-    keywords: settings?.seoKeywords || "Ella Hill Tours with Kavith, Ella Tuk Tuk, Ella Taxi Service, Nine Arch Bridge, Little Adams Peak, Diyaluma Falls",
+    keywords: settings?.seoKeywords || "Ella Tuk By Kavith, Ella Tuk Tuk, Ella Taxi Service, Nine Arch Bridge, Little Adams Peak, Diyaluma Falls",
     openGraph: {
       title,
       description,
       type: "website",
       locale: "en_US",
-      siteName: "Ella Hill Tours with Kavith",
+      siteName: "Ella Tuk By Kavith",
       images: [
         {
           url:
@@ -46,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
             "https://res.cloudinary.com/zdikto7r/image/upload/v1796210026/og-image_mpn0ty.webp",
           width: 1200,
           height: 630,
-          alt: "Ella Hill Tours with Kavith Sri Lanka"
+          alt: "Ella Tuk By Kavith Sri Lanka"
         }
       ]
     },
@@ -64,7 +64,7 @@ export default function RootLayout({
   const structuredData = {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "TravelAgency"],
-    name: "Ella Hill Tours with Kavith",
+    name: "Ella Tuk By Kavith",
     description:
       "Authentic local Tuk Tuk tours, Nine Arch Bridge excursions, waterfall adventures, and private transfers in Ella, Sri Lanka.",
     url: process.env.NEXT_PUBLIC_APP_URL || "https://www.ellatukbykavith.com ",

@@ -501,11 +501,23 @@ export async function submitRideModalBookingAction(
     const selectedDestination = sanitizeText(data.selectedDestination);
     const pickupDate = sanitizeText(data.pickupDate);
     const pickupTime = sanitizeText(data.pickupTime);
-    const passengers = data.passengers;
-    const priceUsd = Number(data.priceUsd) || 0;
-    const priceLkr = Number(data.priceLkr) || 0;
-    const bookingType = data.bookingType || "DESTINATION_RIDE";
-    const isLkrOnly = priceUsd <= 0 && priceLkr > 0;
+    const rawBookingType = data.bookingType || "DESTINATION_RIDE";
+    const isBikeRental = rawBookingType === "BIKE_RENTAL";
+    const isTourPackage = rawBookingType === "TOUR_PACKAGE";
+    if (isBikeRental && data.passengers > 1) {
+      return {
+        success: false,
+        error: "Only 1 bike per booking is allowed."
+      };
+    }
+    const passengers = isBikeRental ? 1 : data.passengers;
+    const prismaBookingType = isTourPackage ? "TOUR_PACKAGE" : "DESTINATION_RIDE";
+    const rentalDays = isBikeRental ? Math.max(1, Number(data.rentalDays) || 1) : 1;
+    const priceUsd = isBikeRental ? 0 : Number(data.priceUsd) || 0;
+    const priceLkr = isBikeRental
+      ? 3000 * rentalDays
+      : Number(data.priceLkr) || 0;
+    const isLkrOnly = isBikeRental || (priceUsd <= 0 && priceLkr > 0);
     const currency = isLkrOnly ? "LKR" : "USD";
     const storedPrice = isLkrOnly ? priceLkr : priceUsd;
 
@@ -541,10 +553,11 @@ export async function submitRideModalBookingAction(
       await prisma.booking.create({
         data: {
           bookingReference,
-          bookingType,
+          bookingType: prismaBookingType,
           customerId: customer.id,
-          customTitle:
-            bookingType === "TOUR_PACKAGE"
+          customTitle: isBikeRental
+            ? `${selectedDestination} (${rentalDays} ${rentalDays === 1 ? "Day" : "Days"})`
+            : isTourPackage
               ? selectedDestination
               : `${selectedDestination} (Our Rides)`,
           customerName,
@@ -554,12 +567,14 @@ export async function submitRideModalBookingAction(
           passengers,
           bookingDate: new Date(pickupDate),
           bookingTime: pickupTime,
-          pickupLocation:
-            bookingType === "TOUR_PACKAGE"
+          pickupLocation: isBikeRental
+            ? "Ella Pickup (Bike Rental)"
+            : isTourPackage
               ? "Ella Pickup (Day Tour Package)"
               : "Ella Pickup (Our Rides Quick Booking)",
-          specialRequests:
-            bookingType === "TOUR_PACKAGE"
+          specialRequests: isBikeRental
+            ? `Booked from Bike Rental section. 1 bike × ${rentalDays} day(s) @ Rs. 3,000/day = Rs. ${priceLkr.toLocaleString()}`
+            : isTourPackage
               ? `Booked from Tour Package section. Rate: Rs. ${priceLkr.toLocaleString()} per day`
               : priceLkr
                 ? `Booked from Our Rides section. Rate: ${priceUsd ? `$${priceUsd} USD / ` : ""}Rs. ${priceLkr.toLocaleString()}`
@@ -570,11 +585,14 @@ export async function submitRideModalBookingAction(
           items: {
             create: [
               {
-                itemType:
-                  bookingType === "TOUR_PACKAGE" ? "TOUR_PACKAGE" : "OUR_RIDE",
+                itemType: isBikeRental
+                  ? "BIKE_RENTAL"
+                  : isTourPackage
+                    ? "TOUR_PACKAGE"
+                    : "OUR_RIDE",
                 title: selectedDestination,
-                quantity: 1,
-                unitPrice: storedPrice,
+                quantity: isBikeRental ? rentalDays : 1,
+                unitPrice: isBikeRental ? 3000 : storedPrice,
                 discount: 0,
                 totalPrice: storedPrice
               }
@@ -589,7 +607,7 @@ export async function submitRideModalBookingAction(
     // Send email notification to ADMIN_NOTIFICATION_EMAIL from .env
     const emailResult = await sendRideBookingAdminEmail({
       bookingReference,
-      bookingType,
+      bookingType: rawBookingType,
       selectedDestination,
       priceUsd,
       priceLkr,
@@ -598,7 +616,8 @@ export async function submitRideModalBookingAction(
       customerEmail,
       pickupDate,
       pickupTime,
-      passengers
+      passengers,
+      rentalDays
     });
 
     revalidatePath("/admin");

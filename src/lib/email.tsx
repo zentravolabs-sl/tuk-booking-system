@@ -117,7 +117,7 @@ export function BookingNotificationEmail({
         <Container style={{ backgroundColor: "#FFFFFF", borderRadius: "16px", maxWidth: "600px", margin: "0 auto", overflow: "hidden", border: "1px solid #E5DEC9" }}>
           <Section style={{ backgroundColor: "#0B3024", padding: "28px 32px", textAlign: "center" }}>
             <Text style={{ color: "#E8B44C", fontSize: "12px", letterSpacing: "2px", textTransform: "uppercase", margin: "0 0 6px 0", fontWeight: 700 }}>
-              ELLA HILL TOURS WITH KAVITH • ELLA, SRI LANKA
+              ELLA TUK BY KAVITH • ELLA, SRI LANKA
             </Text>
             <Heading style={{ color: "#FFFFFF", fontSize: "24px", margin: 0, fontWeight: 700 }}>
               {heading}
@@ -214,7 +214,7 @@ export function BookingNotificationEmail({
 
           <Section style={{ backgroundColor: "#164B35", padding: "18px 32px", textAlign: "center" }}>
             <Text style={{ color: "#FFF8ED", fontSize: "12px", margin: 0 }}>
-              Ella Hill Tours with Kavith • Divakara Sewana, Nadaduhinna, Hela Halpe • Phone / WhatsApp: <Link href="https://wa.me/94785089432" style={{ color: "#E8B44C", fontWeight: 700 }}>0785089432</Link> • Kavithsasalanka@gmail.com
+              Ella Tuk By Kavith • Divakara Sewana, Nadaduhinna, Hela Halpe • Phone / WhatsApp: <Link href="https://wa.me/94785089432" style={{ color: "#E8B44C", fontWeight: 700 }}>0785089432</Link> • Kavithsasalanka@gmail.com
             </Text>
           </Section>
         </Container>
@@ -251,7 +251,7 @@ export async function sendBookingLifecycleEmails(
       return { sent: true, simulated: true };
     }
 
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "Ella Hill Tours with Kavith <onboarding@resend.dev>";
+    const fromEmail = process.env.RESEND_FROM_EMAIL || "Ella Tuk By Kavith <onboarding@resend.dev>";
     const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
 
     // 1. Send Customer Email
@@ -332,7 +332,7 @@ export async function sendContactInquiryEmail(inquiry: {
       console.log(`📧 [Contact Inquiry Email Logged] From: ${inquiry.email} | Subject: ${inquiry.subject}`);
       return { sent: true, simulated: true };
     }
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "Ella Hill Tours with Kavith <onboarding@resend.dev>";
+    const fromEmail = process.env.RESEND_FROM_EMAIL || "Ella Tuk By Kavith <onboarding@resend.dev>";
     const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
     if (!adminEmail) {
       console.error("⚠️ ADMIN_NOTIFICATION_EMAIL is not set; contact email not sent.");
@@ -380,12 +380,13 @@ export async function sendRideBookingAdminEmail(booking: {
   pickupDate: string;
   pickupTime: string;
   passengers: number;
+  rentalDays?: number;
 }) {
   try {
     const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
     const fromEmail =
       process.env.RESEND_FROM_EMAIL ||
-      "Ella Hill Tours with Kavith <onboarding@resend.dev>";
+      "Ella Tuk By Kavith <onboarding@resend.dev>";
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
     if (
@@ -406,8 +407,10 @@ export async function sendRideBookingAdminEmail(booking: {
     }
 
     const isTourPackage = booking.bookingType === "TOUR_PACKAGE";
+    const isBikeRental = booking.bookingType === "BIKE_RENTAL";
+    const rentalDays = Math.max(1, Number(booking.rentalDays) || 1);
     const priceDisplay =
-      isTourPackage && booking.priceLkr
+      (isTourPackage || isBikeRental) && booking.priceLkr
         ? formatLkrAmount(Number(booking.priceLkr))
         : booking.priceUsd
           ? `$${Number(booking.priceUsd).toFixed(2)} USD / Rs. ${Number(
@@ -427,24 +430,26 @@ export async function sendRideBookingAdminEmail(booking: {
           from: fromEmail,
           to: [adminEmail],
           replyTo: booking.customerEmail,
-          subject: isTourPackage
-            ? `[NEW TOUR PACKAGE BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`
-            : `[NEW RIDE BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`,
+          subject: isBikeRental
+            ? `[NEW BIKE RENTAL BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`
+            : isTourPackage
+              ? `[NEW TOUR PACKAGE BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`
+              : `[NEW RIDE BOOKING] ${booking.selectedDestination} — ${booking.customerName} (${booking.pickupDate})`,
           html: `
             <div style="background-color:#FFF8ED;padding:28px 16px;font-family:system-ui,-apple-system,sans-serif;">
               <div style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E5DEC9;">
                 <div style="background-color:#0B3024;padding:24px 28px;text-align:center;">
                   <p style="color:#E8B44C;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px 0;font-weight:700;">
-                    ELLA HILL TOURS WITH KAVITH • ADMIN NOTIFICATION
+                    ELLA TUK BY KAVITH • ADMIN NOTIFICATION
                   </p>
                   <h1 style="color:#FFFFFF;font-size:22px;margin:0;font-weight:700;">
-                    ${isTourPackage ? "New Tour Package Booking Received" : "New Ride Booking Received"}
+                    ${isBikeRental ? "New Bike Rental Booking Received" : isTourPackage ? "New Tour Package Booking Received" : "New Ride Booking Received"}
                   </h1>
                 </div>
 
                 <div style="padding:28px;">
                   <p style="color:#202820;font-size:15px;margin:0 0 18px 0;">
-                    ${isTourPackage ? "A new one-day tour package booking was placed by" : "A new ride booking was placed by"} <strong>${booking.customerName}</strong>:
+                    ${isBikeRental ? "A new bike rental booking was placed by" : isTourPackage ? "A new one-day tour package booking was placed by" : "A new ride booking was placed by"} <strong>${booking.customerName}</strong>:
                   </p>
 
                   <div style="background-color:#FFF8ED;border-radius:12px;padding:20px;border:1px solid #E8B44C;">
@@ -454,10 +459,10 @@ export async function sendRideBookingAdminEmail(booking: {
                     <hr style="border:none;border-top:1px solid #E5DEC9;margin:12px 0;" />
 
                     <p style="margin:8px 0;font-size:15px;color:#202820;">
-                      <strong>${isTourPackage ? "Selected Tour Package:" : "Selected Destination:"}</strong> ${booking.selectedDestination}
+                      <strong>${isBikeRental ? "Bike Rental:" : isTourPackage ? "Selected Tour Package:" : "Selected Destination:"}</strong> ${booking.selectedDestination}
                     </p>
                     <p style="margin:8px 0;font-size:15px;color:#164B35;">
-                      <strong>${isTourPackage ? "Package Price:" : "Ride Price:"}</strong> ${priceDisplay}
+                      <strong>${isBikeRental ? "Total Rental Price:" : isTourPackage ? "Package Price:" : "Ride Price:"}</strong> ${priceDisplay}
                     </p>
                     <p style="margin:8px 0;font-size:15px;color:#202820;">
                       <strong>Customer Name:</strong> ${booking.customerName}
@@ -475,13 +480,13 @@ export async function sendRideBookingAdminEmail(booking: {
                       <strong>Pick-up Time:</strong> ${booking.pickupTime}
                     </p>
                     <p style="margin:8px 0;font-size:15px;color:#202820;">
-                      <strong>Number of Passengers:</strong> ${booking.passengers}
+                      <strong>${isBikeRental ? "Rental Duration:" : "Number of Passengers:"}</strong> ${isBikeRental ? `1 Bike • ${rentalDays} ${rentalDays === 1 ? "Day" : "Days"}` : booking.passengers}
                     </p>
                   </div>
 
                   <div style="text-align:center;margin-top:24px;">
                     <a href="https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-                      `Ayubowan ${booking.customerName}! Thank you for booking your ride to ${booking.selectedDestination} on ${booking.pickupDate} at ${booking.pickupTime} with Ella Hill Tours with Kavith (Ref: ${booking.bookingReference}).`
+                      `Ayubowan ${booking.customerName}! Thank you for booking your ride to ${booking.selectedDestination} on ${booking.pickupDate} at ${booking.pickupTime} with Ella Tuk By Kavith (Ref: ${booking.bookingReference}).`
                     )}" style="background-color:#164B35;color:#FFFFFF;padding:12px 24px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;display:inline-block;margin-right:8px;">
                       Reply on WhatsApp
                     </a>
@@ -495,7 +500,7 @@ export async function sendRideBookingAdminEmail(booking: {
 
                 <div style="background-color:#164B35;padding:16px 28px;text-align:center;">
                   <p style="color:#FFF8ED;font-size:12px;margin:0;">
-                    Sent to Admin (${adminEmail}) • Ella Hill Tours with Kavith, Ella, Sri Lanka
+                    Sent to Admin (${adminEmail}) • Ella Tuk By Kavith, Ella, Sri Lanka
                   </p>
                 </div>
               </div>
@@ -518,18 +523,20 @@ export async function sendRideBookingAdminEmail(booking: {
       const { error: customerError } = await resend.emails.send({
         from: fromEmail,
         to: [booking.customerEmail],
-        subject: isTourPackage
-          ? `Your Ella Tuk Tuk Tour Package Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`
-          : `Your Ella Tuk Tuk Ride Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`,
+        subject: isBikeRental
+          ? `Your Ella Bike Rental Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`
+          : isTourPackage
+            ? `Your Ella Tuk Tuk Tour Package Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`
+            : `Your Ella Tuk Tuk Ride Booking (#${booking.bookingReference}) — ${booking.selectedDestination}`,
         html: `
           <div style="background-color:#FFF8ED;padding:28px 16px;font-family:system-ui,-apple-system,sans-serif;">
             <div style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E5DEC9;">
               <div style="background-color:#0B3024;padding:24px 28px;text-align:center;">
                 <p style="color:#E8B44C;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px 0;font-weight:700;">
-                  ELLA HILL TOURS WITH KAVITH • ELLA, SRI LANKA
+                  ELLA TUK BY KAVITH • ELLA, SRI LANKA
                 </p>
                 <h1 style="color:#FFFFFF;font-size:22px;margin:0;font-weight:700;">
-                  ${isTourPackage ? "Ayubowan! Your Tour Package Request is Received" : "Ayubowan! Your Ride Request is Received"}
+                  ${isBikeRental ? "Ayubowan! Your Bike Rental Request is Received" : isTourPackage ? "Ayubowan! Your Tour Package Request is Received" : "Ayubowan! Your Ride Request is Received"}
                 </h1>
               </div>
 
@@ -538,7 +545,7 @@ export async function sendRideBookingAdminEmail(booking: {
                   Hello <strong>${booking.customerName}</strong>,
                 </p>
                 <p style="color:#3d4a3d;font-size:15px;line-height:24px;margin:0 0 20px 0;">
-                  ${isTourPackage ? "Thank you for booking your one-day tour package with" : "Thank you for booking your ride with"} <strong>Ella Hill Tours with Kavith</strong>! Our local dispatch team has received your booking details and will confirm your driver shortly.
+                  ${isBikeRental ? "Thank you for booking your bike rental with" : isTourPackage ? "Thank you for booking your one-day tour package with" : "Thank you for booking your ride with"} <strong>Ella Tuk By Kavith</strong>! Our local dispatch team has received your booking details and will confirm your ${isBikeRental ? "bike" : "driver"} shortly.
                 </p>
 
                 <div style="background-color:#FFF8ED;border-radius:12px;padding:20px;border:1px solid #E8B44C;">
@@ -548,10 +555,10 @@ export async function sendRideBookingAdminEmail(booking: {
                   <hr style="border:none;border-top:1px solid #E5DEC9;margin:12px 0;" />
 
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
-                    <strong>${isTourPackage ? "Selected Tour Package:" : "Selected Destination:"}</strong> ${booking.selectedDestination}
+                    <strong>${isBikeRental ? "Bike Rental:" : isTourPackage ? "Selected Tour Package:" : "Selected Destination:"}</strong> ${booking.selectedDestination}
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#164B35;">
-                    <strong>${isTourPackage ? "Package Rate:" : "Estimated Fare:"}</strong> ${priceDisplay}
+                    <strong>${isBikeRental ? "Total Rental Rate:" : isTourPackage ? "Package Rate:" : "Estimated Fare:"}</strong> ${priceDisplay}
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
                     <strong>Pick-up Date:</strong> ${booking.pickupDate}
@@ -560,7 +567,7 @@ export async function sendRideBookingAdminEmail(booking: {
                     <strong>Pick-up Time:</strong> ${booking.pickupTime}
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
-                    <strong>Number of Passengers:</strong> ${booking.passengers} Guest(s)
+                    <strong>${isBikeRental ? "Rental Duration:" : "Number of Passengers:"}</strong> ${isBikeRental ? `1 Bike • ${rentalDays} ${rentalDays === 1 ? "Day" : "Days"}` : `${booking.passengers} Guest(s)`}
                   </p>
                   <p style="margin:8px 0;font-size:15px;color:#202820;">
                     <strong>WhatsApp Contact:</strong> <a href="https://wa.me/${cleanWhatsapp}" style="color:#164B35;font-weight:700;">${booking.whatsappNumber}</a>
@@ -576,7 +583,7 @@ export async function sendRideBookingAdminEmail(booking: {
 
               <div style="background-color:#164B35;padding:16px 28px;text-align:center;">
                 <p style="color:#FFF8ED;font-size:12px;margin:0;">
-                  Ella Hill Tours with Kavith • Divakara Sewana, Nadaduhinna, Hela Halpe
+                  Ella Tuk By Kavith • Divakara Sewana, Nadaduhinna, Hela Halpe
                 </p>
               </div>
             </div>
@@ -615,7 +622,7 @@ export async function sendCustomerOtpEmail(payload: {
     const expiresIn = payload.expiresInMinutes || 10;
     const fromEmail =
       process.env.RESEND_FROM_EMAIL ||
-      "Ella Hill Tours with Kavith <onboarding@resend.dev>";
+      "Ella Tuk By Kavith <onboarding@resend.dev>";
 
     if (
       !resend ||
@@ -631,13 +638,13 @@ export async function sendCustomerOtpEmail(payload: {
     const { error } = await resend.emails.send({
       from: fromEmail,
       to: [payload.email],
-      subject: `${payload.otpCode} is your Ella Hill Tours with Kavith login OTP code`,
+      subject: `${payload.otpCode} is your Ella Tuk By Kavith login OTP code`,
       html: `
         <div style="background-color:#FFF8ED;padding:28px 16px;font-family:system-ui,-apple-system,sans-serif;">
           <div style="max-width:560px;margin:0 auto;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E5DEC9;">
             <div style="background-color:#0B3024;padding:24px 28px;text-align:center;">
               <p style="color:#E8B44C;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px 0;font-weight:700;">
-                ELLA HILL TOURS WITH KAVITH • ELLA, SRI LANKA
+                ELLA TUK BY KAVITH • ELLA, SRI LANKA
               </p>
               <h1 style="color:#FFFFFF;font-size:22px;margin:0;font-weight:700;">
                 Your Login OTP Code
@@ -649,7 +656,7 @@ export async function sendCustomerOtpEmail(payload: {
                 Ayubowan <strong>${payload.fullName}</strong>,
               </p>
               <p style="color:#3d4a3d;font-size:15px;line-height:24px;margin:0 0 22px 0;">
-                Use the 6-digit One-Time Password (OTP) below to sign in to your <strong>Ella Hill Tours with Kavith</strong> customer dashboard:
+                Use the 6-digit One-Time Password (OTP) below to sign in to your <strong>Ella Tuk By Kavith</strong> customer dashboard:
               </p>
 
               <div style="background-color:#FFF8ED;border:2px dashed #E8B44C;border-radius:14px;padding:22px;text-align:center;margin:0 0 22px 0;">

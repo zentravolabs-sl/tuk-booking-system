@@ -10,7 +10,7 @@ import { CustomerAuthClient } from "@/components/customer/CustomerAuthClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Customer Login & Registration | Ella Hill Tours with Kavith",
+  title: "Customer Login & Registration | Ella Tuk By Kavith",
   description:
     "Sign in to your customer dashboard or register with email OTP verification to view your Ella Tuk Tuk tour packages, ride bookings, and driver details."
 };

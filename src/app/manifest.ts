@@ -2,8 +2,8 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ella Hill Tours with Kavith",
-    short_name: "Ella Hill Tours",
+    name: "Ella Tuk By Kavith",
+    short_name: "Ella Tuk By Kavith",
     description:
       "Authentic local Tuk Tuk tours, Nine Arch Bridge excursions, waterfall adventures, and private transfers in Ella, Sri Lanka.",
     start_url: "/",

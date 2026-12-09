@@ -39,7 +39,7 @@ export function Footer({
             </div>
             <div>
               <span className="block font-serif text-xl font-bold text-white leading-none">
-                Ella Hill Tours <span className="text-[#E8B44C]">with Kavith</span>
+                Ella Tuk By <span className="text-[#E8B44C]">Kavith</span>
               </span>
               <span className="block text-[9px] uppercase tracking-[0.22em] text-white/70 font-semibold mt-0.5">
                 ELLA • SRI LANKA
@@ -169,7 +169,7 @@ export function Footer({
       <div className="border-t border-white/10 bg-black/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
           <p>
-            © {new Date().getFullYear()} {settings?.businessName || "Ella Hill Tours with Kavith"}. All Rights Reserved.
+            © {new Date().getFullYear()} {settings?.businessName || "Ella Tuk By Kavith"}. All Rights Reserved.
           </p>
         </div>
       </div>

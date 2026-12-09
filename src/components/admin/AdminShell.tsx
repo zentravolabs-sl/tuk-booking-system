@@ -58,7 +58,7 @@ export function AdminShell({
           </div>
           <div>
             <span className="block font-serif font-bold text-base leading-none">
-              Ella Hill Tours with Kavith
+              Ella Tuk By Kavith
             </span>
             <span className="block text-[10px] uppercase tracking-widest text-brand-gold font-semibold">
               Admin Console
@@ -88,7 +88,7 @@ export function AdminShell({
               </div>
               <div>
                 <span className="block font-serif text-lg font-bold text-white leading-none">
-                  Ella Hill Tours with Kavith
+                  Ella Tuk By Kavith
                 </span>
                 <span className="block text-[10px] uppercase tracking-[0.18em] text-brand-gold font-semibold mt-1">
                   Admin Control Panel

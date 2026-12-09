@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
             Staff Portal
           </span>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-dark mt-3">
-            Ella Hill Tours with Kavith Admin Login
+            Ella Tuk By Kavith Admin Login
           </h1>
           <p className="text-xs text-brand-dark/65 mt-1">
             Sign in to manage destinations, packages, offers, bookings, and website content.

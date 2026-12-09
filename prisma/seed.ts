@@ -75,22 +75,22 @@ async function main() {
   await prisma.siteSettings.upsert({
     where: { id: "default" },
     update: {
-      businessName: "Ella Hill Tours with Kavith",
+      businessName: "Ella Tuk By Kavith",
       phone: "0785089432",
       whatsapp: "+94785089432",
       email: "Kavithsasalanka@gmail.com",
       address: "Divakara Sewana, Nadaduhinna, Hela Halpe",
-      seoTitle: "Ella Hill Tours with Kavith | #1 Local Tours & Tuk Tuk Booking in Ella, Sri Lanka",
-      seoDescription: "Book authentic Tuk Tuk tours, Nine Arch Bridge rides, waterfall adventures, and Sri Lanka transfers with Ella Hill Tours with Kavith. Transparent pricing & trusted local drivers.",
+      seoTitle: "Ella Tuk By Kavith | #1 Local Tours & Tuk Tuk Booking in Ella, Sri Lanka",
+      seoDescription: "Book authentic Tuk Tuk tours, Nine Arch Bridge rides, waterfall adventures, and Sri Lanka transfers with Ella Tuk By Kavith. Transparent pricing & trusted local drivers.",
       faqs: defaultFaqs,
       aboutStory:
-        "Founded in the heart of Ella town by Kavith Sasalanka and a collective of passionate local owner-drivers, Ella Hill Tours with Kavith began with a simple promise: to treat every traveler like an honored guest in our highland home. Over the years, we have grown into Ella's most trusted fleet of colorful, well-maintained Tuk Tuks and friendly English-speaking guides who know every misty tea ridge, railway schedule, and hidden waterfall cascading through the Uva Province.",
+        "Founded in the heart of Ella town by Kavith Sasalanka and a collective of passionate local owner-drivers, Ella Tuk By Kavith began with a simple promise: to treat every traveler like an honored guest in our highland home. Over the years, we have grown into Ella's most trusted fleet of colorful, well-maintained Tuk Tuks and friendly English-speaking guides who know every misty tea ridge, railway schedule, and hidden waterfall cascading through the Uva Province.",
       aboutMission:
         "Our mission is to deliver safe, transparent, authentic, and unforgettable Sri Lankan hill-country adventures while directly empowering local Ella families through sustainable community tourism."
     },
     create: {
       id: "default",
-      businessName: "Ella Hill Tours with Kavith",
+      businessName: "Ella Tuk By Kavith",
       tagline: "Explore Ella. Experience More.",
       heroHeadline: "Explore Ella. Experience More.",
       heroSubheadline:
@@ -103,7 +103,7 @@ async function main() {
       address: "Divakara Sewana, Nadaduhinna, Hela Halpe",
       aboutHeadline: "Born in the Misty Hills of Ella, Driven by Local Hospitality",
       aboutStory:
-        "Founded in the heart of Ella town by Kavith Sasalanka and a collective of passionate local owner-drivers, Ella Hill Tours with Kavith began with a simple promise: to treat every traveler like an honored guest in our highland home. Over the years, we have grown into Ella's most trusted fleet of colorful, well-maintained Tuk Tuks and friendly English-speaking guides who know every misty tea ridge, railway schedule, and hidden waterfall cascading through the Uva Province.",
+        "Founded in the heart of Ella town by Kavith Sasalanka and a collective of passionate local owner-drivers, Ella Tuk By Kavith began with a simple promise: to treat every traveler like an honored guest in our highland home. Over the years, we have grown into Ella's most trusted fleet of colorful, well-maintained Tuk Tuks and friendly English-speaking guides who know every misty tea ridge, railway schedule, and hidden waterfall cascading through the Uva Province.",
       aboutMission:
         "Our mission is to deliver safe, transparent, authentic, and unforgettable Sri Lankan hill-country adventures while directly empowering local Ella families through sustainable community tourism.",
       faqs: defaultFaqs

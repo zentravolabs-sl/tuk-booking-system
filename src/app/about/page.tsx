@@ -13,9 +13,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "About Ella Hill Tours with Kavith | Local Community Drivers & Reviews",
+  title: "About Ella Tuk By Kavith | Local Community Drivers & Reviews",
   description:
-    "Meet the local Ella highland drivers behind Ella Hill Tours with Kavith. Read our story, mission, and verified traveler reviews."
+    "Meet the local Ella highland drivers behind Ella Tuk By Kavith. Read our story, mission, and verified traveler reviews."
 };
 
 export default async function AboutPage() {

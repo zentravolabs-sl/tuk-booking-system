@@ -493,7 +493,7 @@ model EmailTemplate {
 
 model SiteSettings {
   id                  String   @id @default("default")
-  businessName        String   @default("Ella Hill Tours with Kavith")
+  businessName        String   @default("Ella Tuk By Kavith")
   tagline             String   @default("Explore Ella. Experience More.")
   heroHeadline        String   @default("Explore Ella. Experience More.")
   heroSubheadline     String   @default("Discover breathtaking views, hidden waterfalls and unforgettable adventures with our trusted local Tuk Tuk service.")
@@ -518,8 +518,8 @@ model SiteSettings {
   aboutMission        String   @db.Text
   aboutImage          String   @default("https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=1400&q=85")
   faqs                Json     @default("[]")
-  seoTitle            String   @default("Ella Hill Tours with Kavith | #1 Local Tours & Tuk Tuk Booking in Ella, Sri Lanka")
-  seoDescription      String   @default("Book authentic Tuk Tuk tours, Nine Arch Bridge rides, waterfall adventures, and Sri Lanka transfers with Ella Hill Tours with Kavith. Transparent pricing & trusted local drivers.")
+  seoTitle            String   @default("Ella Tuk By Kavith | #1 Local Tours & Tuk Tuk Booking in Ella, Sri Lanka")
+  seoDescription      String   @default("Book authentic Tuk Tuk tours, Nine Arch Bridge rides, waterfall adventures, and Sri Lanka transfers with Ella Tuk By Kavith. Transparent pricing & trusted local drivers.")
   seoKeywords         String   @default("Ella Tuk Tuk, Ella Taxi Service, Nine Arch Bridge Tuk Tuk, Little Adams Peak Tour, Diyaluma Falls Tour, Sri Lanka Tuk Tuk Safari")
   updatedAt           DateTime @updatedAt
 }

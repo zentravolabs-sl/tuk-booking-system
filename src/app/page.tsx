@@ -6,15 +6,13 @@ import { getCurrentCustomer } from "@/lib/customer-auth";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DayTourPackageSection } from "@/components/tourism/DayTourPackageSection";
+import { BikeRentalSection } from "@/components/tourism/BikeRentalSection";
 import { HeroCarousel } from "@/components/tourism/HeroCarousel";
 import { OurRidesSection } from "@/components/tourism/OurRidesSection";
 import { TestimonialsSlider } from "@/components/tourism/TestimonialsSlider";
 import {
   ShieldCheck,
   Headphones,
-  Phone,
-  Bike,
-  CheckCircle2,
   Tag,
   Leaf,
   ArrowRight,
@@ -170,66 +168,10 @@ export default async function HomePage() {
       </section>
 
       {/* BIKE RENTAL SECTION */}
-      <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#0B3024] text-white shadow-premium">
-          <Image
-            src="https://res.cloudinary.com/zdikto7r/image/upload/v1796563389/ella-hero-nine-arch_todzc0.webp"
-            alt=""
-            aria-hidden="true"
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B3024] via-[#0B3024]/85 to-[#164B35]/40" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B3024]/70 via-transparent to-transparent" />
-          <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[#E8B44C]/20 blur-3xl" />
-          <div className="absolute -left-20 -bottom-20 w-72 h-72 rounded-full bg-white/10 blur-3xl" />
-          <Bike className="absolute right-6 bottom-4 w-56 h-56 sm:w-72 sm:h-72 text-white/[0.06] -rotate-6" />
-
-          <div className="relative z-10 grid md:grid-cols-2 gap-8 p-8 sm:p-12 items-center">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#E8B44C] text-[#0B3024] text-[11px] font-extrabold uppercase tracking-[0.18em] px-3.5 py-1.5">
-                <Bike className="w-3.5 h-3.5" /> Bike Rental
-              </span>
-              <h2 className="font-serif text-3xl sm:text-5xl font-bold mt-4 leading-tight">
-                Explore Ella on <span className="text-[#E8B44C]">Two Wheels</span>
-              </h2>
-              <p className="text-sm text-white/80 mt-3 leading-relaxed max-w-md">
-                Ride at your own pace through tea hills, waterfalls and viewpoints.
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {["Full-day rental", "Flexible pickup", "Great for explorers"].map((t) => (
-                  <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1.5 text-xs font-semibold">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#E8B44C]" /> {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="md:justify-self-end w-full max-w-sm">
-              <div className="relative rounded-3xl bg-white/10 backdrop-blur border border-white/20 p-6 text-center">
-                <span className="absolute -top-3 right-5 rounded-full bg-red-700 text-white text-[11px] font-extrabold px-3 py-1 shadow-lg">
-                  SAVE Rs 500
-                </span>
-                <p className="text-xs uppercase tracking-widest text-white/70">Special price</p>
-                <p className="mt-1 text-white/60 line-through font-semibold">Usual Rs 3,500</p>
-                <p className="font-serif text-5xl sm:text-6xl font-black text-[#E8B44C] leading-none mt-1">
-                  Rs 3,000
-                </p>
-                <p className="text-sm text-white/80 mt-1">per day</p>
-                <a
-                  href={`tel:${settings?.phone || "0785089432"}`}
-                  className="mt-5 w-full px-6 py-3.5 rounded-full bg-[#E8B44C] hover:bg-[#f3c15a] text-[#0B3024] font-extrabold text-sm shadow-lg transition inline-flex items-center justify-center gap-2"
-                >
-                  <Phone className="w-4 h-4" />
-                  <span>Call {settings?.phone || "0785089432"}</span>
-                </a>
-                <p className="text-[11px] text-white/60 mt-3">Call for more details</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <BikeRentalSection
+        initialCustomer={customerPrefill}
+        phone={settings?.phone}
+      />
       {/* 8. TESTIMONIALS: WHAT OUR TRAVELERS SAY */}
       <section className="py-12 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="mb-7">

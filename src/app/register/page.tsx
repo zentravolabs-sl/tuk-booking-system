@@ -10,7 +10,7 @@ import { CustomerAuthClient } from "@/components/customer/CustomerAuthClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Register Customer Account with Email OTP | Ella Hill Tours with Kavith",
+  title: "Register Customer Account with Email OTP | Ella Tuk By Kavith",
   description:
     "Create your customer account using your email address and verify via 6-digit OTP to view and manage your tour package and ride bookings."
 };

@@ -46,7 +46,7 @@ export function ContactFormClient() {
           Ayubowan! We&apos;ve Received Your Inquiry
         </h3>
         <p className="text-sm text-brand-dark/75 mt-2 max-w-md mx-auto">
-          Thank you for contacting Ella Hill Tours with Kavith. Our local dispatch team
+          Thank you for contacting Ella Tuk By Kavith. Our local dispatch team
           will reply to <strong>{email}</strong> shortly.
         </p>
         <button

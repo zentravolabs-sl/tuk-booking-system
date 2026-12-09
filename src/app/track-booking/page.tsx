@@ -11,7 +11,7 @@ import { Search, User, ArrowRight, CheckCircle2 } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Track Your Ella Hill Tours with Kavith Booking Status | Secure Reference Lookup",
+  title: "Track Your Ella Tuk By Kavith Booking Status | Secure Reference Lookup",
   description:
     "Enter your booking reference (ELLA-YYYY-XXXXXX) and email address to view your live booking status, assigned driver, and printable trip voucher."
 };

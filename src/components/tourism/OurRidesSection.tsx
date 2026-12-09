@@ -174,8 +174,8 @@ export function OurRidesSection({
       const res = await submitRideModalBookingAction({
         rideId: selectedRide?.id || null,
         selectedDestination,
-        priceUsd: (selectedRide?.priceUsd || 0) * (Number(passengers) || 1),
-        priceLkr: (selectedRide?.priceLkr || 0) * (Number(passengers) || 1),
+        priceUsd: selectedRide?.priceUsd || 0,
+        priceLkr: selectedRide?.priceLkr || 0,
         customerName,
         whatsappNumber,
         customerEmail,
@@ -286,7 +286,7 @@ export function OurRidesSection({
             <div className="p-5 pt-4 mt-2 border-t border-gray-100 flex items-center justify-between gap-3">
               <div>
                 <span className="text-[11px] text-gray-500 font-semibold uppercase tracking-wider block">
-                  Price Per Person
+                  Price Per Ride
                 </span>
                 <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
                   <span className="text-xl font-extrabold text-[#0B3024]">
@@ -351,7 +351,7 @@ export function OurRidesSection({
                     <span className="text-gray-500">Fare:</span>
                     <span className="font-bold text-[#164B35]">
                       ${selectedRide.priceUsd} USD / Rs.{" "}
-                      {selectedRide.priceLkr.toLocaleString()} per person
+                      {selectedRide.priceLkr.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -506,10 +506,10 @@ export function OurRidesSection({
                   </div>
                   <div className="text-right">
                     <span className="text-lg font-extrabold text-[#0B3024] block">
-                      ${(selectedRide.priceUsd * (Number(passengers) || 1)).toFixed(selectedRide.priceUsd % 1 === 0 ? 0 : 2)} USD
+                      ${selectedRide.priceUsd.toFixed(selectedRide.priceUsd % 1 === 0 ? 0 : 2)} USD
                     </span>
                     <span className="text-xs font-bold text-[#164B35]">
-                      Rs. {(selectedRide.priceLkr * (Number(passengers) || 1)).toLocaleString()} ({Number(passengers) || 1} pax)
+                      Rs. {selectedRide.priceLkr.toLocaleString()} ({Number(passengers) || 1} pax)
                     </span>
                   </div>
                 </div>

@@ -105,7 +105,7 @@ export function Navbar({
           </div>
           <div>
             <span className="block font-serif text-lg sm:text-xl font-bold text-white tracking-tight leading-none">
-              Ella Hill Tours <span className="text-[#E8B44C]">with Kavith</span>
+              Ella Tuk By <span className="text-[#E8B44C]">Kavith</span>
             </span>
             <span className="block text-[9px] uppercase tracking-[0.24em] text-brand-cream/75 font-semibold mt-0.5">
               ELLA • SRI LANKA

@@ -10,7 +10,7 @@ import { CustomerDashboardClient } from "@/components/customer/CustomerDashboard
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "My Customer Dashboard | Tour Package & Ride Details | Ella Hill Tours with Kavith",
+  title: "My Customer Dashboard | Tour Package & Ride Details | Ella Tuk By Kavith",
   description:
     "View your booked Ella Tuk Tuk tour packages, local ride details, itinerary stops, and assigned driver status."
 };
