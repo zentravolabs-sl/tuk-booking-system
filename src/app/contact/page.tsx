@@ -5,14 +5,30 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ContactFormClient } from "@/components/tourism/ContactFormClient";
 import { Phone, Mail, MapPin, MessageCircle, Clock } from "lucide-react";
-import { formatWhatsAppNumber } from "@/lib/utils";
+import { formatWhatsAppNumber, SITE_URL } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Contact Ella Tuk By Kavith | 24/7 WhatsApp & Ella Railway Desk",
   description:
-    "Get in touch with Ella Tuk By Kavith in Ella, Sri Lanka. 24/7 WhatsApp support, phone bookings, and custom highland tour inquiries."
+    "Get in touch with Ella Tuk By Kavith in Ella, Sri Lanka. 24/7 WhatsApp support, phone bookings, and custom highland tour inquiries.",
+  alternates: {
+    canonical: `${SITE_URL}/contact`,
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default async function ContactPage() {

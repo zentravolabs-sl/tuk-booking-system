@@ -6,13 +6,30 @@ import { Footer } from "@/components/layout/Footer";
 import { GalleryClient } from "@/components/tourism/GalleryClient";
 import { RideMasonryGallery } from "@/components/tourism/RideMasonryGallery";
 import { Camera } from "lucide-react";
+import { SITE_URL } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Ella Sri Lanka Travel Gallery | Tuk Tuk Adventures, Waterfalls & Nine Arch Bridge",
   description:
-    "Browse real photos from our Ella Tuk Tuk safaris, Nine Arch Bridge train crossings, Lipton's Seat sunrises, and happy travelers."
+    "Browse real photos from our Ella Tuk Tuk safaris, Nine Arch Bridge train crossings, Lipton's Seat sunrises, and happy travelers.",
+  alternates: {
+    canonical: `${SITE_URL}/gallery`,
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default async function GalleryPage() {

@@ -9,13 +9,30 @@ import {
   ShieldCheck,
   Award, Sparkles
 } from "lucide-react";
+import { SITE_URL } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "About Ella Tuk By Kavith | Local Community Drivers & Reviews",
   description:
-    "Meet the local Ella highland drivers behind Ella Tuk By Kavith. Read our story, mission, and verified traveler reviews."
+    "Meet the local Ella highland drivers behind Ella Tuk By Kavith. Read our story, mission, and verified traveler reviews.",
+  alternates: {
+    canonical: `${SITE_URL}/about`,
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default async function AboutPage() {

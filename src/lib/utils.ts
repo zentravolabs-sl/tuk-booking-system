@@ -2,6 +2,11 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { DiscountType } from "@prisma/client";
 
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "https://www.ellatukbykavith.com"
+).trim().replace(/\/+$/, "");
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

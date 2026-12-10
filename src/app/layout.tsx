@@ -3,6 +3,8 @@ import { Plus_Jakarta_Sans, Bricolage_Grotesque } from "next/font/google";
 import { Toaster } from "sonner";
 import { prisma } from "@/lib/prisma";
 import "./globals.css";
+import { SITE_URL } from "@/lib/utils";
+
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -26,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "Discover breathtaking views, hidden waterfalls and unforgettable adventures with Ella Tuk By Kavith, Ella, Sri Lanka.";
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.ellatukbykavith.com "),
+    metadataBase: new URL(SITE_URL),
     title: {
       default: title,
       template: "%s | Ella Tuk By Kavith"
@@ -50,9 +52,17 @@ export async function generateMetadata(): Promise<Metadata> {
         }
       ]
     },
-    alternates: {
-      canonical: "/"
-    }
+        robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
   };
 }
 
@@ -67,7 +77,7 @@ export default function RootLayout({
     name: "Ella Tuk By Kavith",
     description:
       "Authentic local Tuk Tuk tours, Nine Arch Bridge excursions, waterfall adventures, and private transfers in Ella, Sri Lanka.",
-    url: process.env.NEXT_PUBLIC_APP_URL || "https://www.ellatukbykavith.com ",
+    url: process.env.NEXT_PUBLIC_APP_URL || "https://www.ellatukbykavith.com",
     telephone: "0785089432",
     email: "kavithsasalanka@gmail.com",
     priceRange: "$$",
@@ -96,6 +106,7 @@ export default function RootLayout({
       opens: "00:00",
       closes: "23:59"
     }
+
   };
 
   return (
