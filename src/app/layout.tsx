@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
+import { Plus_Jakarta_Sans, Bricolage_Grotesque } from "next/font/google";
 import { Toaster } from "sonner";
 import { prisma } from "@/lib/prisma";
 import "./globals.css";
@@ -10,7 +10,7 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap"
 });
 
-const playfair = Playfair_Display({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-serif",
   display: "swap"
@@ -99,7 +99,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${jakarta.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${bricolage.variable}`}>
       <body className="font-sans antialiased bg-brand-cream text-brand-dark selection:bg-brand-gold selection:text-brand-deep min-h-screen flex flex-col">
         <script
           type="application/ld+json"
