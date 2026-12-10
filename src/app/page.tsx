@@ -10,6 +10,8 @@ import { BikeRentalSection } from "@/components/tourism/BikeRentalSection";
 import { HeroCarousel } from "@/components/tourism/HeroCarousel";
 import { OurRidesSection } from "@/components/tourism/OurRidesSection";
 import { TestimonialsSlider } from "@/components/tourism/TestimonialsSlider";
+import { FaqSection } from "@/components/tourism/FaqSection";
+import { buildFaqJsonLd, HOME_FAQ_ITEMS } from "@/lib/faq-data";
 import {
   ShieldCheck,
   Headphones,
@@ -68,8 +70,14 @@ export default async function HomePage() {
       }
     : null;
 
+  const faqJsonLd = buildFaqJsonLd(HOME_FAQ_ITEMS);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FFF8ED]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <Navbar phone={settings?.phone} initialCustomer={customerPrefill} />
 
       <main className="flex-1">
@@ -173,7 +181,7 @@ export default async function HomePage() {
         phone={settings?.phone}
       />
       {/* 8. TESTIMONIALS: WHAT OUR TRAVELERS SAY */}
-      <section className="py-12 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section className="py-12 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="mb-7">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#164B35]">
             TESTIMONIALS
@@ -195,6 +203,9 @@ export default async function HomePage() {
           />
         </div>
       </section>
+
+      {/* 9. FREQUENTLY ASKED QUESTIONS */}
+      <FaqSection items={HOME_FAQ_ITEMS} />
 
       {/* 9. TRAVEL BLOG / TIPS & STORIES (Hidden) */}
       {false && (
